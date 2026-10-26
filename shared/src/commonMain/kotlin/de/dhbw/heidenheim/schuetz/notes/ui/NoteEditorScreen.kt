@@ -2,10 +2,13 @@ package de.dhbw.heidenheim.schuetz.notes.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -14,8 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -24,6 +27,7 @@ fun NoteEditorScreen() {
     // State: Änderung löst Recomposition aus --> remember hält Wert über Recompositions hinweg
     var title by remember { mutableStateOf("")}
     var content by remember { mutableStateOf("")}
+    var lastSavedAs by remember { mutableStateOf("")}
 
     // Scaffold: Grundgerüst für den Screen --> bringt Abstände zu Statusbar / Navigationsleiste mit
     Scaffold { innerPadding ->
@@ -52,6 +56,30 @@ fun NoteEditorScreen() {
                 minLines = 5,
                 modifier = Modifier.fillMaxWidth(),
             )
+            // Zeichenzähler --> Neuberechnung bei Zeichenänderung in content
+            Text(
+                text = "${content.length} Zeichen",
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.align(Alignment.End),
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                OutlinedButton(onClick = {
+                    title = ""
+                    content = ""
+                }) {
+                    Text("Löschen")
+                }
+                Button(onClick = { lastSavedAs = title }) {
+                    Text("Speichern")
+                }
+            }
+            // Rückmeldung beim Speichern
+            if (lastSavedAs.isNotEmpty()) {
+                Text("Zuletzt gespeichert als: $lastSavedAs")
+            }
         }
     }
 }
