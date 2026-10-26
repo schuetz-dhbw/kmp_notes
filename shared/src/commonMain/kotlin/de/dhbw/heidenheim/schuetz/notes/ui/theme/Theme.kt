@@ -257,6 +257,7 @@ fun AppTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = appTypography(),
         content = content
     )
 }
