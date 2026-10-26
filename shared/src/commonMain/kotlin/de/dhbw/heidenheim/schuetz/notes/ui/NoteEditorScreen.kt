@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import co.touchlab.kermit.Logger
 
 @Composable
 fun NoteEditorScreen() {
@@ -69,10 +70,14 @@ fun NoteEditorScreen() {
                 OutlinedButton(onClick = {
                     title = ""
                     content = ""
+                    Logger.d("Felder geleert")
                 }) {
                     Text("Löschen")
                 }
-                Button(onClick = { lastSavedAs = title }) {
+                Button(onClick = {
+                    lastSavedAs = title
+                    Logger.d("Speichern geklickt: $title")
+                }) {
                     Text("Speichern")
                 }
             }
