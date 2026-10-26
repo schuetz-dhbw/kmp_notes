@@ -68,6 +68,7 @@ fun NoteEditorScreen() {
             Text(
                 text = "${content.length} Zeichen",
                 style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.End),
             )
             Row(
