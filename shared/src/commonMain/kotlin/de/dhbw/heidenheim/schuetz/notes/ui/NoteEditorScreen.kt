@@ -19,21 +19,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import co.touchlab.kermit.Logger
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.save
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
-import jdk.javadoc.internal.doclets.formats.html.markup.HtmlStyle
 
+// Verbindet ViewModel und UI: holt den State, reicht Events weiter
 @Composable
 fun NoteEditorScreen(
     // ViewModel überlebt Configuration Changes (z. B. Rotation)
@@ -42,6 +38,24 @@ fun NoteEditorScreen(
     // StateFlow aus dem ViewModel als Compose-State beobachten
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    NoteEditorContent(
+        state = state,
+        onTitleChange = viewModel::onTitleChange,
+        onContentChange = viewModel::onContentChange,
+        onClear = viewModel::onClear,
+        onSave = viewModel::onSave,
+    )
+}
+
+// Zustandslos (State Hoisting): Daten rein, Events als Callbacks raus
+@Composable
+fun NoteEditorContent(
+    state: NoteEditorState,
+    onTitleChange: (String) -> Unit,
+    onContentChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onSave: () -> Unit,
+) {
     // Scaffold: Grundgerüst für den Screen --> bringt Abstände zu Statusbar / Navigationsleiste mit
     Scaffold { innerPadding ->
         Column(
@@ -57,14 +71,14 @@ fun NoteEditorScreen(
             )
             OutlinedTextField(
                 value = state.title,
-                onValueChange = { viewModel.onTitleChange(it) },
+                onValueChange = onTitleChange,
                 label = { Text("Titel") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.content,
-                onValueChange = { viewModel.onContentChange(it) },
+                onValueChange = onContentChange,
                 label = { Text("Inhalt") },
                 minLines = 5,
                 modifier = Modifier.fillMaxWidth(),
@@ -80,9 +94,7 @@ fun NoteEditorScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.align(Alignment.End),
             ) {
-                OutlinedButton(onClick = {
-                    viewModel.onClear()
-                }) {
+                OutlinedButton(onClick = onClear) {
                     Icon(
                         imageVector = delete,
                         contentDescription = null,
@@ -91,9 +103,7 @@ fun NoteEditorScreen(
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text("Löschen")
                 }
-                Button(onClick = {
-                    viewModel.onSave()
-                }) {
+                Button(onClick = onSave) {
                     Icon(
                         imageVector = save,
                         contentDescription = null,
@@ -108,5 +118,34 @@ fun NoteEditorScreen(
                 Text("Zuletzt gespeichert als: ${state.lastSavedAs}")
             }
         }
+    }
+}
+
+// Dank State Hoisting Preview ohne ViewModel darstellbar
+@Preview
+@Composable
+private fun NoteEditorContentPreview() {
+    AppTheme(darkTheme = false) {
+        NoteEditorContent(
+            state = NoteEditorState(title = "Einkaufen", content = "Milch, Brot, Kaffee"),
+            onTitleChange = {},
+            onContentChange = {},
+            onClear = {},
+            onSave = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NoteEditorContentDarkPreview() {
+    AppTheme(darkTheme = true) {
+        NoteEditorContent(
+            state = NoteEditorState(title = "Einkaufen", content = "Milch, Brot, Kaffee"),
+            onTitleChange = {},
+            onContentChange = {},
+            onClear = {},
+            onSave = {},
+        )
     }
 }
