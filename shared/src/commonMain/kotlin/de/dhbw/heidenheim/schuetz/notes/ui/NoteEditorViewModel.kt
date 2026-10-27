@@ -2,6 +2,7 @@ package de.dhbw.heidenheim.schuetz.notes.ui
 
 import androidx.lifecycle.ViewModel
 import co.touchlab.kermit.Logger
+import de.dhbw.heidenheim.schuetz.notes.Note
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,7 @@ data class NoteEditorState(
     val lastSavedAs: String = "",
     val titleError: String? = null,
     val contentError: String? = null,
+    val notes: List<Note> = emptyList(),
 ) {
     // Abgeleiteter Wert: Speichern nur mit Titel und ohne Fehler
     val canSave: Boolean
@@ -43,13 +45,23 @@ class NoteEditorViewModel : ViewModel() {
     }
 
     fun onClear() {
-        _state.update { NoteEditorState() }
+        // Nur das Formular leeren, gespeicherte Notizen bleiben erhalten
+        _state.update { it.copy(title = "", content = "", titleError = null, contentError = null) }
         log.d("Felder geleert")
     }
 
     fun onSave() {
-        log.d("Speichern geklickt: ${_state.value.title}")
-        _state.update { it.copy(lastSavedAs = it.title) }
+        val current = _state.value
+        if (!current.canSave) return
+
+        val note = Note(
+            id = current.notes.size + 1, // vorläufig, ab Termin 4 vergibt das Repository die IDs
+            title = current.title.trim(),
+            content = current.content.trim(),
+        )
+        // Neue Liste statt add(): State bleibt immutable
+        _state.update { NoteEditorState(notes = it.notes + note, lastSavedAs = note.title) }
+        log.i("Notiz gespeichert: ${note.title}")
     }
 
     // Validierung im ViewModel, nicht im Composable

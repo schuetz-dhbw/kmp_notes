@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -124,6 +125,15 @@ fun NoteEditorContent(
             // Rückmeldung beim Speichern
             if (state.lastSavedAs.isNotEmpty()) {
                 Text("Zuletzt gespeichert als: ${state.lastSavedAs}")
+            }
+            HorizontalDivider()
+            Text(
+                text = "Gespeicherte Notizen: ${state.notes.size}",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            // Einfache Ausgabe, eine richtige Liste folgt in Block 4/5
+            state.notes.forEach { note ->
+                Text("• ${note.title}")
             }
         }
     }
