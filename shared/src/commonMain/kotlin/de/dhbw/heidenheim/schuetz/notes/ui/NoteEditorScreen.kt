@@ -24,10 +24,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.save
+import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 
 @Composable
 fun NoteEditorScreen() {
@@ -81,7 +83,7 @@ fun NoteEditorScreen() {
                     Logger.d("Felder geleert")
                 }) {
                     Icon(
-                        imageVector = save,
+                        imageVector = delete,
                         contentDescription = null,
                         modifier = Modifier.size(ButtonDefaults.IconSize)
                     )
@@ -93,7 +95,7 @@ fun NoteEditorScreen() {
                     Logger.d("Speichern geklickt: $title")
                 }) {
                     Icon(
-                        imageVector = delete,
+                        imageVector = save,
                         contentDescription = null,
                         modifier = Modifier.size(ButtonDefaults.IconSize)
                     )
@@ -106,5 +108,22 @@ fun NoteEditorScreen() {
                 Text("Zuletzt gespeichert als: $lastSavedAs")
             }
         }
+    }
+}
+
+// Vorschau in Android Studio (Split- oder Design-Ansicht) – Light und Dark nebeneinander
+@Preview
+@Composable
+private fun NoteEditorScreenPreview() {
+    AppTheme(darkTheme = false) {
+        NoteEditorScreen()
+    }
+}
+
+@Preview
+@Composable
+private fun NoteEditorScreenDarkPreview() {
+    AppTheme(darkTheme = true) {
+        NoteEditorScreen()
     }
 }
