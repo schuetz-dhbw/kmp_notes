@@ -74,6 +74,10 @@ fun NoteEditorContent(
                 onValueChange = onTitleChange,
                 label = { Text("Titel") },
                 singleLine = true,
+                isError = state.titleError != null,
+                supportingText = {
+                    if (state.titleError != null) Text(state.titleError)
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
@@ -81,6 +85,10 @@ fun NoteEditorContent(
                 onValueChange = onContentChange,
                 label = { Text("Inhalt") },
                 minLines = 5,
+                isError = state.contentError != null,
+                supportingText = {
+                    if (state.contentError != null) Text(state.contentError)
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             // Zeichenzähler --> Neuberechnung bei Zeichenänderung in content
@@ -103,7 +111,7 @@ fun NoteEditorContent(
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text("Löschen")
                 }
-                Button(onClick = onSave) {
+                Button(onClick = onSave, enabled = state.canSave) {
                     Icon(
                         imageVector = save,
                         contentDescription = null,
