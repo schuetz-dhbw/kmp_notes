@@ -26,18 +26,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import co.touchlab.kermit.Logger
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.save
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
+import jdk.javadoc.internal.doclets.formats.html.markup.HtmlStyle
 
 @Composable
-fun NoteEditorScreen() {
-
-    // State: Änderung löst Recomposition aus --> remember hält Wert über Recompositions hinweg
-    var title by remember { mutableStateOf("")}
-    var content by remember { mutableStateOf("")}
-    var lastSavedAs by remember { mutableStateOf("")}
+fun NoteEditorScreen(
+    // ViewModel überlebt Configuration Changes (z. B. Rotation)
+    viewModel: NoteEditorViewModel = viewModel { NoteEditorViewModel() },
+) {
+    // StateFlow aus dem ViewModel als Compose-State beobachten
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     // Scaffold: Grundgerüst für den Screen --> bringt Abstände zu Statusbar / Navigationsleiste mit
     Scaffold { innerPadding ->
@@ -53,22 +56,22 @@ fun NoteEditorScreen() {
                 style = MaterialTheme.typography.headlineMedium,
             )
             OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
+                value = state.title,
+                onValueChange = { viewModel.onTitleChange(it) },
                 label = { Text("Titel") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
-                value = content,
-                onValueChange = { content = it },
+                value = state.content,
+                onValueChange = { viewModel.onContentChange(it) },
                 label = { Text("Inhalt") },
                 minLines = 5,
                 modifier = Modifier.fillMaxWidth(),
             )
             // Zeichenzähler --> Neuberechnung bei Zeichenänderung in content
             Text(
-                text = "${content.length} Zeichen",
+                text = "${state.content.length} Zeichen",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.End),
@@ -78,9 +81,7 @@ fun NoteEditorScreen() {
                 modifier = Modifier.align(Alignment.End),
             ) {
                 OutlinedButton(onClick = {
-                    title = ""
-                    content = ""
-                    Logger.d("Felder geleert")
+                    viewModel.onClear()
                 }) {
                     Icon(
                         imageVector = delete,
@@ -91,8 +92,7 @@ fun NoteEditorScreen() {
                     Text("Löschen")
                 }
                 Button(onClick = {
-                    lastSavedAs = title
-                    Logger.d("Speichern geklickt: $title")
+                    viewModel.onSave()
                 }) {
                     Icon(
                         imageVector = save,
@@ -104,26 +104,9 @@ fun NoteEditorScreen() {
                 }
             }
             // Rückmeldung beim Speichern
-            if (lastSavedAs.isNotEmpty()) {
-                Text("Zuletzt gespeichert als: $lastSavedAs")
+            if (state.lastSavedAs.isNotEmpty()) {
+                Text("Zuletzt gespeichert als: ${state.lastSavedAs}")
             }
         }
-    }
-}
-
-// Vorschau in Android Studio (Split- oder Design-Ansicht) – Light und Dark nebeneinander
-@Preview
-@Composable
-private fun NoteEditorScreenPreview() {
-    AppTheme(darkTheme = false) {
-        NoteEditorScreen()
-    }
-}
-
-@Preview
-@Composable
-private fun NoteEditorScreenDarkPreview() {
-    AppTheme(darkTheme = true) {
-        NoteEditorScreen()
     }
 }
