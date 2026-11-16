@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.dhbw.heidenheim.schuetz.notes.noteRepository
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.save
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
@@ -34,7 +35,7 @@ import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 @Composable
 fun NoteEditorScreen(
     // ViewModel überlebt Configuration Changes (z. B. Rotation)
-    viewModel: NoteEditorViewModel = viewModel { NoteEditorViewModel() },
+    viewModel: NoteEditorViewModel = viewModel { NoteEditorViewModel(noteRepository) },
 ) {
     // StateFlow aus dem ViewModel als Compose-State beobachten
     val state by viewModel.state.collectAsStateWithLifecycle()
