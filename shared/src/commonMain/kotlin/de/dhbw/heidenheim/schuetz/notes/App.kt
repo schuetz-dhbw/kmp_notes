@@ -10,9 +10,12 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import de.dhbw.heidenheim.schuetz.notes.data.InMemoryNoteRepository
 import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
+import de.dhbw.heidenheim.schuetz.notes.navigation.NoteDetailRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteEditorRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteListRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.navConfig
+import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailScreen
+import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListScreen
@@ -46,12 +49,21 @@ fun App() {
                 entry<NoteListRoute> {
                     NoteListScreen(
                         viewModel = viewModel { NoteListViewModel(noteRepository) },
-                        onAddClick = { backStack.add(NoteEditorRoute) },
+                        onAddClick = { backStack.add(NoteEditorRoute()) },
+                        onNoteClick = { id -> backStack.add(NoteDetailRoute(id)) },
                     )
                 }
-                entry<NoteEditorRoute> {
+                // route = die konkrete Route mit ihren Parametern
+                entry<NoteDetailRoute> { route ->
+                    NoteDetailScreen(
+                        viewModel = viewModel { NoteDetailViewModel(route.noteId, noteRepository) },
+                        onBack = { backStack.removeLastOrNull() },
+                        onEdit = { id -> backStack.add(NoteEditorRoute(id)) },
+                    )
+                }
+                entry<NoteEditorRoute> { route ->
                     NoteEditorScreen(
-                        viewModel = viewModel { NoteEditorViewModel(noteRepository) },
+                        viewModel = viewModel { NoteEditorViewModel(route.noteId, noteRepository) },
                         onBack = { backStack.removeLastOrNull() },
                     )
                 }

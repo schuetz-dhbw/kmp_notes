@@ -3,7 +3,6 @@ package de.dhbw.heidenheim.schuetz.notes.navigation
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json.Default.serializersModule
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 
@@ -11,8 +10,12 @@ import kotlinx.serialization.modules.polymorphic
 @kotlinx.serialization.Serializable
 data object NoteListRoute : NavKey
 
+// Route mit Parameter: nur die ID übergeben, nicht die ganze Notiz
 @Serializable
-data object NoteEditorRoute : NavKey
+data class NoteDetailRoute(val noteId: Int) : NavKey
+
+@Serializable
+data class NoteEditorRoute(val noteId: Int? = null) : NavKey
 
 // Liste aller Routen: Alle Routen registrieren ("Diese Routen gibt es")
 // Neue Route --> neue subclass-Zeile
@@ -22,6 +25,7 @@ val navConfig = SavedStateConfiguration {
     serializersModule = SerializersModule {
         polymorphic(NavKey::class) {
             subclass(NoteListRoute::class, NoteListRoute.serializer())
+            subclass(NoteDetailRoute::class, NoteDetailRoute.serializer())
             subclass(NoteEditorRoute::class, NoteEditorRoute.serializer())
         }
     }

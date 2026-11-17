@@ -73,7 +73,7 @@ fun NoteEditorContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Neue Notiz") },
+                title = { Text(if (state.isEditMode) "Notiz bearbeiten" else "Neue Notiz") },
                 // Zurück-Pfeil: Desktop hat keine System-Zurück-Taste
                 navigationIcon = {
                     IconButton(onClick = onBack) {

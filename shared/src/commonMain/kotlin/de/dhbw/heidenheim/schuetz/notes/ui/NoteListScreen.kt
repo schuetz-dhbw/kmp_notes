@@ -1,5 +1,6 @@
 package de.dhbw.heidenheim.schuetz.notes.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,12 +28,14 @@ import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 fun NoteListScreen(
     viewModel: NoteListViewModel,
     onAddClick: () -> Unit,
+    onNoteClick: (Int) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     NoteListContent(
         state = state,
         onAddClick = onAddClick,
+        onNoteClick = onNoteClick,
     )
 }
 
@@ -42,6 +45,7 @@ fun NoteListScreen(
 fun NoteListContent(
     state: NoteListState,
     onAddClick: () -> Unit,
+    onNoteClick: (Int) -> Unit,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("Notizen") }) },
@@ -64,6 +68,8 @@ fun NoteListContent(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier
                         .fillMaxWidth()
+                        // Klick meldet nur die ID nach oben --> App.kt navigiert
+                        .clickable { onNoteClick(note.id) }
                         .padding(vertical = 12.dp),
                 )
                 HorizontalDivider()
@@ -84,6 +90,7 @@ private fun NoteListContentPreview() {
                 ),
             ),
             onAddClick = {},
+            onNoteClick = {},
         )
     }
 }
