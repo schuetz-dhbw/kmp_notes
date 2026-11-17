@@ -36,4 +36,10 @@ class NoteListViewModel(
             repository.toggleFavorite(id)
         }
     }
+
+    fun onDelete(id: Int) {
+        viewModelScope.launch {
+            repository.delete(id)
+        }
+    }
 }

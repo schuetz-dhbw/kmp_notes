@@ -1,5 +1,6 @@
 package de.dhbw.heidenheim.schuetz.notes.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,8 +18,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dhbw.heidenheim.schuetz.notes.Note
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.star
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.starFilled
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
@@ -47,6 +51,7 @@ fun NoteListScreen(
         onAddClick = onAddClick,
         onNoteClick = onNoteClick,
         onToggleFavorite = viewModel::onToggleFavorite,
+        onDelete = viewModel::onDelete,
     )
 }
 
@@ -57,7 +62,8 @@ fun NoteListContent(
     state: NoteListState,
     onAddClick: () -> Unit,
     onNoteClick: (Int) -> Unit,
-    onToggleFavorite: (Int) -> Unit
+    onToggleFavorite: (Int) -> Unit,
+    onDelete: (Int) -> Unit,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("Notizen") }) },
@@ -83,15 +89,60 @@ fun NoteListContent(
             ) {
                 // key: eindeutige ID --> Compose erkennt Einträge wieder (Löschen, Verschieben)
                 items(items = state.notes, key = { it.id }) { note ->
-                    NoteItem(
-                        note = note,
-                        // Klick meldet nur die ID nach oben --> App.kt navigiert
-                        onClick = { onNoteClick(note.id) },
-                        onToggleFavorite = { onToggleFavorite(note.id) },
-                    )
+                    // animateItem(): andere Einträge rücken animiert nach (dank key)
+                    SwipeToDeleteBox(
+                        onDelete = { onDelete(note.id) },
+                        modifier = Modifier.animateItem(),
+                    ) {
+                        NoteItem(
+                            note = note,
+                            // Klick meldet nur die ID nach oben --> App.kt navigiert
+                            onClick = { onNoteClick(note.id) },
+                            onToggleFavorite = { onToggleFavorite(note.id) },
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+// Wischen von rechts nach links löscht den Eintrag
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeToDeleteBox(
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    // Merkt sich, wie weit gerade gewischt wird
+    val dismissState = rememberSwipeToDismissBoxState()
+
+    SwipeToDismissBox(
+        state = dismissState,
+        modifier = modifier,
+        // nur in eine Richtung wischen erlauben
+        enableDismissFromStartToEnd = false,
+        // wird aufgerufen, sobald weit genug gewischt wurde
+        onDismiss = { onDelete() },
+        // sichtbar hinter dem Eintrag während des Wischens
+        backgroundContent = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(
+                    imageVector = delete,
+                    contentDescription = "Löschen",
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+        },
+    ) {
+        content()
     }
 }
 
@@ -176,7 +227,8 @@ private fun NoteListContentPreview() {
             ),
             onAddClick = {},
             onNoteClick = {},
-            onToggleFavorite = {}
+            onToggleFavorite = {},
+            onDelete = {},
         )
     }
 }
