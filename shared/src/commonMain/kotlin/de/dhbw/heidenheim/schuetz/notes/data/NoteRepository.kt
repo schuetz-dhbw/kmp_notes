@@ -18,4 +18,6 @@ interface NoteRepository {
     suspend fun update(id: Int, title: String, content: String)
 
     suspend fun delete(id: Int)
+
+    suspend fun toggleFavorite(id: Int)
 }

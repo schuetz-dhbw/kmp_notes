@@ -41,4 +41,12 @@ class InMemoryNoteRepository : NoteRepository {
     override suspend fun delete(id: Int) {
         notes.update { list -> list.filterNot { it.id == id } }
     }
+
+    override suspend fun toggleFavorite(id: Int) {
+        notes.update { list ->
+            list.map { if (it.id == id)
+            it.copy(isFavorite = !it.isFavorite) else
+            it }
+        }
+    }
 }

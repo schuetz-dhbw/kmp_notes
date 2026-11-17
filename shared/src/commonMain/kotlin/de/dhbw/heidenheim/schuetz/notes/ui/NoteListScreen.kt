@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dhbw.heidenheim.schuetz.notes.Note
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.star
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.starFilled
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 
 // Stateful: holt den State aus dem ViewModel, Navigation kommt als Callback von außen
@@ -42,6 +46,7 @@ fun NoteListScreen(
         state = state,
         onAddClick = onAddClick,
         onNoteClick = onNoteClick,
+        onToggleFavorite = viewModel::onToggleFavorite,
     )
 }
 
@@ -52,6 +57,7 @@ fun NoteListContent(
     state: NoteListState,
     onAddClick: () -> Unit,
     onNoteClick: (Int) -> Unit,
+    onToggleFavorite: (Int) -> Unit
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("Notizen") }) },
@@ -81,6 +87,7 @@ fun NoteListContent(
                         note = note,
                         // Klick meldet nur die ID nach oben --> App.kt navigiert
                         onClick = { onNoteClick(note.id) },
+                        onToggleFavorite = { onToggleFavorite(note.id) },
                     )
                 }
             }
@@ -88,25 +95,25 @@ fun NoteListContent(
     }
 }
 
-    @Composable
-    private fun EmptyState(modifier: Modifier = Modifier) {
-        Box(
-            modifier = modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "Noch keine Notizen",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = "Mit + eine neue Notiz anlegen",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+@Composable
+private fun EmptyState(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "Noch keine Notizen",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = "Mit + eine neue Notiz anlegen",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
+}
 
 // Ein Eintrag der Liste als eigenes Composable --> übersichtlich und wiederverwendbar
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,25 +121,44 @@ fun NoteListContent(
 fun NoteItem(
     note: Note,
     onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = note.title,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            // Vorschau: nur die erste Zeile, Rest mit "…"
-            Text(
-                text = note.content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+        ) {
+            // weight(1f): Text nimmt den restlichen Platz, Stern bleibt rechts
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = note.title,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                // Vorschau: nur die erste Zeile, Rest mit "…"
+                Text(
+                    text = note.content,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            // Eigener Klickbereich innerhalb der Card
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (note.isFavorite) starFilled else star,
+                    contentDescription = if (note.isFavorite) "Favorit entfernen" else "Als Favorit markieren",
+                    tint = if (note.isFavorite) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
         }
     }
 }
@@ -150,6 +176,7 @@ private fun NoteListContentPreview() {
             ),
             onAddClick = {},
             onNoteClick = {},
+            onToggleFavorite = {}
         )
     }
 }

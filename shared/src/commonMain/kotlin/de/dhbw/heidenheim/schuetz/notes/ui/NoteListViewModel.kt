@@ -29,4 +29,11 @@ class NoteListViewModel(
             }
         }
     }
+
+    // Event aus der Liste: nur die ID kommt an, das Repository ändert die Daten
+    fun onToggleFavorite(id: Int) {
+        viewModelScope.launch {
+            repository.toggleFavorite(id)
+        }
+    }
 }
