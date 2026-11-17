@@ -1,6 +1,7 @@
 package de.dhbw.heidenheim.schuetz.notes.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -59,27 +61,52 @@ fun NoteListContent(
             }
         },
     ) { innerPadding ->
-        // LazyColumn: erzeugt nur die sichtbaren Einträge (+ kleiner Puffer)
-        LazyColumn(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize(),
-            // Abstand um die ganze Liste
-            contentPadding = PaddingValues(16.dp),
-            // Abstand zwischen den Einträgen
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // key: eindeutige ID --> Compose erkennt Einträge wieder (Löschen, Verschieben)
-            items(items = state.notes, key = { it.id }) { note ->
-                NoteItem(
-                    note = note,
-                    // Klick meldet nur die ID nach oben --> App.kt navigiert
-                    onClick = { onNoteClick(note.id) },
-                )
+        // Leere Liste: Hinweis statt leerem Bildschirm
+        if (state.notes.isEmpty()) {
+            EmptyState(modifier = Modifier.padding(innerPadding))
+        } else {
+            // LazyColumn: erzeugt nur die sichtbaren Einträge (+ kleiner Puffer)
+            LazyColumn(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+                // Abstand um die ganze Liste
+                contentPadding = PaddingValues(16.dp),
+                // Abstand zwischen den Einträgen
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // key: eindeutige ID --> Compose erkennt Einträge wieder (Löschen, Verschieben)
+                items(items = state.notes, key = { it.id }) { note ->
+                    NoteItem(
+                        note = note,
+                        // Klick meldet nur die ID nach oben --> App.kt navigiert
+                        onClick = { onNoteClick(note.id) },
+                    )
+                }
             }
         }
     }
 }
+
+    @Composable
+    private fun EmptyState(modifier: Modifier = Modifier) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "Noch keine Notizen",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "Mit + eine neue Notiz anlegen",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 
 // Ein Eintrag der Liste als eigenes Composable --> übersichtlich und wiederverwendbar
 @OptIn(ExperimentalMaterial3Api::class)
