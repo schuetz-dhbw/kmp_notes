@@ -1,13 +1,16 @@
 package de.dhbw.heidenheim.schuetz.notes.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -16,6 +19,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,25 +59,53 @@ fun NoteListContent(
             }
         },
     ) { innerPadding ->
-        // Vorerst Column + forEach --> LazyColumn in Block 5
-        Column(
+        // LazyColumn: erzeugt nur die sichtbaren Einträge (+ kleiner Puffer)
+        LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
                 .fillMaxSize(),
+            // Abstand um die ganze Liste
+            contentPadding = PaddingValues(16.dp),
+            // Abstand zwischen den Einträgen
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            state.notes.forEach { note ->
-                Text(
-                    text = note.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // Klick meldet nur die ID nach oben --> App.kt navigiert
-                        .clickable { onNoteClick(note.id) }
-                        .padding(vertical = 12.dp),
+            // key: eindeutige ID --> Compose erkennt Einträge wieder (Löschen, Verschieben)
+            items(items = state.notes, key = { it.id }) { note ->
+                NoteItem(
+                    note = note,
+                    // Klick meldet nur die ID nach oben --> App.kt navigiert
+                    onClick = { onNoteClick(note.id) },
                 )
-                HorizontalDivider()
             }
+        }
+    }
+}
+
+// Ein Eintrag der Liste als eigenes Composable --> übersichtlich und wiederverwendbar
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NoteItem(
+    note: Note,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = note.title,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            // Vorschau: nur die erste Zeile, Rest mit "…"
+            Text(
+                text = note.content,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
