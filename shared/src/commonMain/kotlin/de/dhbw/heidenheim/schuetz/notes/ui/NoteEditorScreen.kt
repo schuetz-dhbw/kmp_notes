@@ -13,12 +13,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.dhbw.heidenheim.schuetz.notes.noteRepository
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.save
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
@@ -34,18 +38,25 @@ import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 // Verbindet ViewModel und UI: holt den State, reicht Events weiter
 @Composable
 fun NoteEditorScreen(
-    // ViewModel überlebt Configuration Changes (z. B. Rotation)
-    viewModel: NoteEditorViewModel = viewModel { NoteEditorViewModel(noteRepository) },
+    // ViewModel wird beim Navigieren erzeugt (App.kt) und hier nur übergeben
+    viewModel: NoteEditorViewModel,
+    // Navigation als Callback: der Screen kennt den Back Stack nicht
+    onBack: () -> Unit,
 ) {
     // StateFlow aus dem ViewModel als Compose-State beobachten
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // Reagiert auf isSaved: nach dem Speichern einmal zurücknavigieren
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) onBack()
+    }
 
     NoteEditorContent(
         state = state,
         onTitleChange = viewModel::onTitleChange,
         onContentChange = viewModel::onContentChange,
-        onClear = viewModel::onClear,
         onSave = viewModel::onSave,
+        onBack = onBack,
     )
 }
 
@@ -55,11 +66,23 @@ fun NoteEditorContent(
     state: NoteEditorState,
     onTitleChange: (String) -> Unit,
     onContentChange: (String) -> Unit,
-    onClear: () -> Unit,
     onSave: () -> Unit,
+    onBack: () -> Unit,
 ) {
     // Scaffold: Grundgerüst für den Screen --> bringt Abstände zu Statusbar / Navigationsleiste mit
-    Scaffold { innerPadding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Neue Notiz") },
+                // Zurück-Pfeil: Desktop hat keine System-Zurück-Taste
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = arrowBack, contentDescription = "Zurück")
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
@@ -104,15 +127,6 @@ fun NoteEditorContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.align(Alignment.End),
             ) {
-                OutlinedButton(onClick = onClear) {
-                    Icon(
-                        imageVector = delete,
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize)
-                    )
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text("Löschen")
-                }
                 Button(onClick = onSave, enabled = state.canSave) {
                     Icon(
                         imageVector = save,
@@ -122,19 +136,6 @@ fun NoteEditorContent(
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text("Speichern")
                 }
-            }
-            // Rückmeldung beim Speichern
-            if (state.lastSavedAs.isNotEmpty()) {
-                Text("Zuletzt gespeichert als: ${state.lastSavedAs}")
-            }
-            HorizontalDivider()
-            Text(
-                text = "Gespeicherte Notizen: ${state.notes.size}",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            // Einfache Ausgabe, eine richtige Liste folgt in Block 4/5
-            state.notes.forEach { note ->
-                Text("• ${note.title}")
             }
         }
     }
@@ -149,8 +150,8 @@ private fun NoteEditorContentPreview() {
             state = NoteEditorState(title = "Einkaufen", content = "Milch, Brot, Kaffee"),
             onTitleChange = {},
             onContentChange = {},
-            onClear = {},
             onSave = {},
+            onBack = {},
         )
     }
 }
@@ -163,8 +164,8 @@ private fun NoteEditorContentDarkPreview() {
             state = NoteEditorState(title = "Einkaufen", content = "Milch, Brot, Kaffee"),
             onTitleChange = {},
             onContentChange = {},
-            onClear = {},
             onSave = {},
+            onBack = {},
         )
     }
 }

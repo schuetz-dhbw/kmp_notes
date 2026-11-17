@@ -16,10 +16,10 @@ import kotlinx.coroutines.launch
 data class NoteEditorState(
     val title: String = "",
     val content: String = "",
-    val lastSavedAs: String = "",
     val titleError: String? = null,
     val contentError: String? = null,
-    val notes: List<Note> = emptyList(),
+    // Wird nach dem Speichern true --> Screen navigiert zurück
+    val isSaved: Boolean = false,
 ) {
     // Abgeleiteter Wert: Speichern nur mit Titel und ohne Fehler
     val canSave: Boolean
@@ -44,27 +44,12 @@ class NoteEditorViewModel(
     // Nur lesbar --> für die UI
     val state: StateFlow<NoteEditorState> = _state.asStateFlow()
 
-    init {
-        // Notizen aus dem Repository beobachten --> jede Änderung landet im State
-        viewModelScope.launch {
-            repository.getNotes().collect() { notes ->
-                _state.update { it.copy(notes = notes) }
-            }
-        }
-    }
-
     fun onTitleChange(title: String) {
         _state.update { it.copy(title = title, titleError = validateTitle(title)) }
     }
 
     fun onContentChange(content: String) {
         _state.update { it.copy(content = content, contentError = validateContent(content)) }
-    }
-
-    fun onClear() {
-        // Nur das Formular leeren, gespeicherte Notizen bleiben erhalten
-        _state.update { it.copy(title = "", content = "", titleError = null, contentError = null) }
-        log.d("Felder geleert")
     }
 
     fun onSave() {
@@ -74,10 +59,11 @@ class NoteEditorViewModel(
         val title = current.title.trim()
         // Coroutine im viewModelScope: läuft, solange das ViewModel lebt
         viewModelScope.launch {
-            // Repository vergibt die ID, die Liste kommt über getNotes() zurück
+            // Repository vergibt die ID
             repository.add(title = title, content = current.content.trim())
-            _state.update { it.copy(title = "", content = "", lastSavedAs = title) }
             log.i("Notiz gespeichert: $title")
+            // Erst nach dem Speichern: Navigation über den State anstoßen
+            _state.update { it.copy(isSaved = true) }
         }
     }
 
