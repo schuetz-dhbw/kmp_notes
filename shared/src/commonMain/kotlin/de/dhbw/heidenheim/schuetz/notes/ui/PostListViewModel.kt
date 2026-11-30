@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.dhbw.heidenheim.schuetz.notes.Post
 import de.dhbw.heidenheim.schuetz.notes.data.PostRepository
+import de.dhbw.heidenheim.schuetz.notes.data.toUserMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +26,8 @@ class PostListViewModel(
     init {
         loadPosts()
     }
+
+    // public: auch für "Erneut versuchen" im Fehlerfall
     fun loadPosts() {
         viewModelScope.launch {
             // vor dem Request: Ladeanzeige an, alten Fehler löschen
@@ -35,7 +38,7 @@ class PostListViewModel(
                     _state.update { it.copy(posts = posts, isLoading = false) }
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(isLoading = false, error = error.message ?: "Unbekannter Fehler") }
+                    _state.update { it.copy(isLoading = false, error = error.toUserMessage()) }
                 }
         }
     }

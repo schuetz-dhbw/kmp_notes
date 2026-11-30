@@ -1,5 +1,6 @@
 package de.dhbw.heidenheim.schuetz.notes.data
 
+import co.touchlab.kermit.Logger
 import de.dhbw.heidenheim.schuetz.notes.Post
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -16,6 +17,9 @@ class KtorPostRepository(
         client.get("posts").body<List<Post>>()
     }
 }
+
+private val log = Logger.withTag("PostRepository")
+
 // Führt einen Request aus und verpackt das Ergebnis in ein Result
 // Ausnahme: CancellationException weiterwerfen – ein abgebrochener Request
 // (z. B. Screen verlassen) ist kein Fehler, sondern gewollt
@@ -25,5 +29,7 @@ private suspend fun <T> safeCall(block: suspend () -> T): Result<T> =
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        // technische Details ins Log, die Oberfläche bekommt nur das Result
+        log.e("Request fehlgeschlagen", e)
         Result.failure(e)
     }

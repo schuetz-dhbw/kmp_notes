@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import de.dhbw.heidenheim.schuetz.notes.Post
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
@@ -36,6 +37,7 @@ fun PostListScreen(
     PostListContent(
         state = state,
         onBack = onBack,
+        onRetry = viewModel::loadPosts,
     )
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +45,7 @@ fun PostListScreen(
 fun PostListContent(
     state: PostListState,
     onBack: () -> Unit,
+    onRetry: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -60,7 +63,7 @@ fun PostListContent(
         // Reihenfolge wichtig: erst Laden, dann Fehler, dann leer, sonst Liste
         when {
             state.isLoading -> LoadingState(modifier)
-            state.error != null -> ErrorState(message = state.error, modifier = modifier)
+            state.error != null -> ErrorState(message = state.error, modifier = modifier, onRetry = onRetry)
             state.posts.isEmpty() -> ErrorState(message = "Keine Posts vorhanden", modifier = modifier)
             else -> LazyColumn(
                 modifier = modifier.fillMaxSize(),
@@ -107,6 +110,7 @@ private fun PostListContentPreview() {
                 ),
             ),
             onBack = {},
+            onRetry = {},
         )
     }
 }

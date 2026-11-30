@@ -19,6 +19,10 @@ private val httpLog = KermitLogger.withTag("HTTP")
 // (hier OkHttp in androidMain und jvmMain) --> kein expect/actual nötig
 
 fun createHttpClient(): HttpClient = HttpClient {
+    // Statuscodes 4xx/5xx als Exception behandeln
+    // (Standard: auch 404 gilt als "Antwort erhalten" und body() scheitert erst beim JSON)
+    expectSuccess = true
+
     // Plugin: JSON <--> Kotlin-Objekte mit kotlinx.serialization (wie bei den Routen)
     install(ContentNegotiation) {
         json(
