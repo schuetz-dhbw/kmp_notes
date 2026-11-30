@@ -1,7 +1,9 @@
 package de.dhbw.heidenheim.schuetz.notes.di
 
 import de.dhbw.heidenheim.schuetz.notes.data.DataStoreSettingsRepository
+import de.dhbw.heidenheim.schuetz.notes.data.KtorPostRepository
 import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
+import de.dhbw.heidenheim.schuetz.notes.data.PostRepository
 import de.dhbw.heidenheim.schuetz.notes.data.SettingsRepository
 import de.dhbw.heidenheim.schuetz.notes.data.SqlDelightNoteRepository
 import de.dhbw.heidenheim.schuetz.notes.data.createHttpClient
@@ -28,6 +30,9 @@ val appModule = module {
 
     // Ein HttpClient für die ganze App (teuer in der Erzeugung, hält Verbindungen offen)
     single { createHttpClient() }
+
+    // API-Repository; get() --> der HttpClient von oben
+    single<PostRepository> { KtorPostRepository(get()) }
 
     // viewModel: neue Instanz pro Screen, Lebensdauer wie ein ViewModel
     // get() holt eine passende Abhängigkeit aus Koin (hier: das Repository)
