@@ -1,0 +1,29 @@
+-- Tabelle: daraus erzeugt SQLDelight die Kotlin-Klasse NoteEntity
+CREATE TABLE NoteEntity (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    -- SQLite kennt kein Boolean: 0 = nein, 1 = ja
+    isFavorite INTEGER NOT NULL DEFAULT 0
+);
+
+-- Benannte Queries: Name vor dem Doppelpunkt = Funktion in NoteQueries
+
+selectAll:
+SELECT * FROM NoteEntity;
+
+selectById:
+SELECT * FROM NoteEntity WHERE id = ?;
+
+-- id und isFavorite setzt die Datenbank selbst (AUTOINCREMENT, DEFAULT)
+insert:
+INSERT INTO NoteEntity(title, content) VALUES (?, ?);
+
+update:
+UPDATE NoteEntity SET title = ?, content = ? WHERE id = ?;
+
+delete:
+DELETE FROM NoteEntity WHERE id = ?;
+
+toggleFavorite:
+UPDATE NoteEntity SET isFavorite = 1 - isFavorite WHERE id = ?;

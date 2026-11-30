@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -36,6 +37,14 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            // Datenbank-Treiber für Android
+            implementation(libs.sqldelight.android.driver)
+            // androidContext() für Koin
+            implementation(libs.koin.android)
+        }
+        jvmMain.dependencies {
+            // Datenbank-Treiber für Desktop (JDBC + SQLite)
+            implementation(libs.sqldelight.sqlite.driver)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -53,6 +62,8 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+            // Queries als Flow beobachten
+            implementation(libs.sqldelight.coroutines)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -62,4 +73,12 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+}
+
+sqldelight {
+    databases {
+        create("NotesDatabase") {
+            packageName.set("de.dhbw.heidenheim.schuetz.notes.db")
+        }
+    }
 }
