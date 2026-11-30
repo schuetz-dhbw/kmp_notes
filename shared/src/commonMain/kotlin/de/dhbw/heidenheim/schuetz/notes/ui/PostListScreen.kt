@@ -33,12 +33,14 @@ import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 fun PostListScreen(
     viewModel: PostListViewModel,
     onBack: () -> Unit,
+    onPostClick: (Int) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     PostListContent(
         state = state,
         onBack = onBack,
         onRetry = viewModel::loadPosts,
+        onPostClick = onPostClick,
         onUserSelected = viewModel::onUserSelected,
     )
 }
@@ -48,6 +50,7 @@ fun PostListContent(
     state: PostListState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onPostClick: (Int) -> Unit,
     onUserSelected: (Int) -> Unit,
 ) {
     Scaffold(
@@ -82,7 +85,7 @@ fun PostListContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(items = state.posts, key = { it.id }) { post ->
-                        PostItem(post = post)
+                        PostItem(post = post, onClick = { onPostClick(post.id) })
                     }
                 }
             }
@@ -115,9 +118,13 @@ private fun UserFilterRow(
 @Composable
 fun PostItem(
     post: Post,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = post.title,
@@ -146,6 +153,7 @@ private fun PostListContentPreview() {
             ),
             onBack = {},
             onRetry = {},
+            onPostClick = {},
             onUserSelected = {},
         )
     }

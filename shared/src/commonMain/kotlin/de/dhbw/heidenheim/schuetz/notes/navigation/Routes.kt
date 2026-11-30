@@ -21,6 +21,9 @@ data class NoteEditorRoute(val noteId: Int? = null) : NavKey
 @Serializable
 data object PostListRoute : NavKey
 
+@Serializable
+data class PostDetailRoute(val postId: Int) : NavKey
+
 // Liste aller Routen: Alle Routen registrieren ("Diese Routen gibt es")
 // Neue Route --> neue subclass-Zeile
 // Zum Speichern des Back Stacks auf allen Plattformen muss beim Wiederherstellen klar sein,
@@ -32,6 +35,7 @@ val navConfig = SavedStateConfiguration {
             subclass(NoteDetailRoute::class, NoteDetailRoute.serializer())
             subclass(NoteEditorRoute::class, NoteEditorRoute.serializer())
             subclass(PostListRoute::class, PostListRoute.serializer())
+            subclass(PostDetailRoute::class, PostDetailRoute.serializer())
         }
     }
 }

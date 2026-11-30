@@ -8,4 +8,9 @@ import de.dhbw.heidenheim.schuetz.notes.Post
 interface PostRepository {
     // userId = null --> alle Posts, sonst nur die Posts dieses Users
     suspend fun getPosts(userId: Int? = null): Result<List<Post>>
+
+    suspend fun getPost(id: Int): Result<Post>
+
+    // Unit: kein Inhalt, nur "hat geklappt" oder Fehler
+    suspend fun deletePost(id: Int): Result<Unit>
 }

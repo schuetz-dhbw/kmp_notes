@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import de.dhbw.heidenheim.schuetz.notes.Post
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import kotlin.coroutines.cancellation.CancellationException
@@ -21,6 +22,16 @@ class KtorPostRepository(
                 parameter("userId", userId)
             }
         }.body<List<Post>>()
+    }
+
+    override suspend fun getPost(id: Int): Result<Post> = safeCall {
+        // GET /posts/1 --> ein einzelnes Objekt
+        client.get("posts/$id").body<Post>()
+    }
+    // <Unit>: Antwort wird nicht gebraucht, nur Erfolg/Fehler
+    override suspend fun deletePost(id: Int): Result<Unit> = safeCall<Unit> {
+        // DELETE /posts/1; jsonplaceholder antwortet mit 200, löscht aber nicht wirklich
+        client.delete("posts/$id")
     }
 }
 

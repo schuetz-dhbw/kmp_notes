@@ -13,11 +13,13 @@ import androidx.navigation3.ui.NavDisplay
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteDetailRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteEditorRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteListRoute
+import de.dhbw.heidenheim.schuetz.notes.navigation.PostDetailRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.PostListRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.navConfig
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListScreen
+import de.dhbw.heidenheim.schuetz.notes.ui.PostDetailScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.PostListScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.ThemeViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
@@ -81,6 +83,13 @@ fun App() {
                 entry<PostListRoute> {
                     PostListScreen(
                         viewModel = koinViewModel(),
+                        onBack = { backStack.removeLastOrNull() },
+                        onPostClick = { id -> backStack.add(PostDetailRoute(id)) },
+                    )
+                }
+                entry<PostDetailRoute> { route ->
+                    PostDetailScreen(
+                        viewModel = koinViewModel { parametersOf(route.postId) },
                         onBack = { backStack.removeLastOrNull() },
                     )
                 }
