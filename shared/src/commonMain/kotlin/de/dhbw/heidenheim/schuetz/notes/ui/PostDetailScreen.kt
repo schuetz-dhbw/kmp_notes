@@ -3,12 +3,17 @@ package de.dhbw.heidenheim.schuetz.notes.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -23,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dhbw.heidenheim.schuetz.notes.Post
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.download
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.edit
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 
@@ -43,6 +49,7 @@ fun PostDetailScreen(
         onEdit = onEdit,
         onDelete = viewModel::onDelete,
         onRetry = viewModel::loadPost,
+        onImport = viewModel::onImport,
     )
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,6 +60,7 @@ fun PostDetailContent(
     onEdit: (Int) -> Unit,
     onDelete: () -> Unit,
     onRetry: () -> Unit,
+    onImport: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -105,6 +113,18 @@ fun PostDetailContent(
                     text = state.post.body,
                     style = MaterialTheme.typography.bodyLarge,
                 )
+                OutlinedButton(
+                    onClick = onImport,
+                    enabled = !state.isImported,
+                ) {
+                    Icon(
+                        imageVector = download,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(if (state.isImported) "Als Notiz gespeichert" else "Als Notiz übernehmen")
+                }
             }
         }
     }
@@ -126,6 +146,7 @@ private fun PostDetailContentPreview() {
             onEdit = {},
             onDelete = {},
             onRetry = {},
+            onImport = {},
         )
     }
 }

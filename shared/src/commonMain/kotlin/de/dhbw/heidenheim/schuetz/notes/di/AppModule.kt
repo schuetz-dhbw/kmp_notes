@@ -49,7 +49,9 @@ val appModule = module {
 
     // Online-Bereich (API)
     viewModel { PostListViewModel(get()) }
-    viewModel { params -> PostDetailViewModel(postId = params.get(), repository = get()) }
+    viewModel { params ->
+        PostDetailViewModel(postId = params.get(), repository = get(), noteRepository = get())
+    }
     viewModel { params -> PostEditorViewModel(postId = params.getOrNull(), repository = get()) }
 }
 

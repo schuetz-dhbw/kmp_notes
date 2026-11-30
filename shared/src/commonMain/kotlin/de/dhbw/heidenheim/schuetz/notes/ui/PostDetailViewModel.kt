@@ -3,6 +3,7 @@ package de.dhbw.heidenheim.schuetz.notes.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.dhbw.heidenheim.schuetz.notes.Post
+import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
 import de.dhbw.heidenheim.schuetz.notes.data.PostRepository
 import de.dhbw.heidenheim.schuetz.notes.data.toUserMessage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,11 +18,15 @@ data class PostDetailState(
     val error: String? = null,
     // Wird nach dem Löschen true --> Screen navigiert zurück (wie bei den Notizen)
     val isDeleted: Boolean = false,
+    // Wird nach "Als Notiz übernehmen" true --> Button deaktivieren, Hinweis zeigen
+    val isImported: Boolean = false,
 )
 class PostDetailViewModel(
     // ID aus der Route PostDetailRoute
     private val postId: Int,
     private val repository: PostRepository,
+    // Zweites Repository: lokale Notizen (SQLDelight) – das ViewModel verbindet beide Bereiche
+    private val noteRepository: NoteRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(PostDetailState())
     val state: StateFlow<PostDetailState> = _state.asStateFlow()
@@ -36,6 +41,20 @@ class PostDetailViewModel(
                 .onFailure { error -> _state.update { it.copy(isLoading = false, error = error.toUserMessage()) } }
         }
     }
+
+    // Lokale Kopie anlegen: API-Daten --> eigene Notiz (danach unabhängig vom Server)
+    fun onImport() {
+        val post = _state.value.post ?: return
+        viewModelScope.launch {
+            noteRepository.add(
+                // gleiche Grenzen wie im Notiz-Editor (Titel der API sind oft länger)
+                title = post.title.take(MAX_TITLE_LENGTH),
+                content = post.body.take(MAX_CONTENT_LENGTH),
+            )
+            _state.update { it.copy(isImported = true) }
+        }
+    }
+
     fun onDelete() {
         viewModelScope.launch {
             repository.deletePost(postId)
