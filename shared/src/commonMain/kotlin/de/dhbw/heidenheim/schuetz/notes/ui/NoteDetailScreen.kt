@@ -23,6 +23,7 @@ import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.edit
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
+import kotlin.time.Clock
 
 @Composable
 fun NoteDetailScreen(
@@ -89,6 +90,11 @@ fun NoteDetailContent(
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
+                    text = "Erstellt am ${state.note.createdAt.toDisplayString()}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
                     text = state.note.content,
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -103,7 +109,7 @@ private fun NoteDetailContentPreview() {
     AppTheme {
         NoteDetailContent(
             state = NoteDetailState(
-                note = Note(id = 1, title = "Einkaufen", content = "Milch, Brot, Kaffee"),
+                note = Note(id = 1, title = "Einkaufen", content = "Milch, Brot, Kaffee", createdAt = Clock.System.now()),
             ),
             onBack = {},
             onEdit = {},

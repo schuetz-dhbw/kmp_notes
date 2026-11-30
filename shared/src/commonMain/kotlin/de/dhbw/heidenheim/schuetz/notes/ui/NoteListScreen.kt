@@ -36,6 +36,8 @@ import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.star
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.starFilled
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 // Stateful: holt den State aus dem ViewModel, Navigation kommt als Callback von außen
 @Composable
@@ -197,6 +199,11 @@ fun NoteItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Text(
+                    text = note.createdAt.toDisplayString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             // Eigener Klickbereich innerhalb der Card
             IconButton(onClick = onToggleFavorite) {
@@ -221,8 +228,8 @@ private fun NoteListContentPreview() {
         NoteListContent(
             state = NoteListState(
                 notes = listOf(
-                    Note(id = 1, title = "Einkaufen", content = "Milch, Brot, Kaffee"),
-                    Note(id = 2, title = "Vorlesung", content = "Navigation 3 vorbereiten"),
+                    Note(id = 1, title = "Einkaufen", content = "Milch, Brot, Kaffee", createdAt = Clock.System.now() - 1.days),
+                    Note(id = 2, title = "Vorlesung", content = "Navigation 3 vorbereiten", createdAt = Clock.System.now()),
                 ),
             ),
             onAddClick = {},

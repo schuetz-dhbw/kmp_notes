@@ -4,7 +4,9 @@ CREATE TABLE NoteEntity (
     title TEXT NOT NULL,
     content TEXT NOT NULL,
     -- SQLite kennt kein Boolean: 0 = nein, 1 = ja
-    isFavorite INTEGER NOT NULL DEFAULT 0
+    isFavorite INTEGER NOT NULL DEFAULT 0,
+    -- Zeitpunkt als Millisekunden seit 1970 (UTC); SQLite hat keinen Datumstyp
+    createdAt INTEGER NOT NULL
 );
 
 -- Benannte Queries: Name vor dem Doppelpunkt = Funktion in NoteQueries
@@ -17,7 +19,7 @@ SELECT * FROM NoteEntity WHERE id = ?;
 
 -- id und isFavorite setzt die Datenbank selbst (AUTOINCREMENT, DEFAULT)
 insert:
-INSERT INTO NoteEntity(title, content) VALUES (?, ?);
+INSERT INTO NoteEntity(title, content, createdAt) VALUES (?, ?, ?);
 
 update:
 UPDATE NoteEntity SET title = ?, content = ? WHERE id = ?;

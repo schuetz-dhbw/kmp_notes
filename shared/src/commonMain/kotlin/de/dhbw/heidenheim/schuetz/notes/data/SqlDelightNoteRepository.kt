@@ -10,6 +10,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 // Zweite Implementierung desselben Interfaces: Notizen in einer SQLite-Datenbank
 // ViewModels und UI merken davon nichts --> Austausch nur im Koin-Modul
@@ -39,7 +41,12 @@ class SqlDelightNoteRepository(
     // Schreiben: Datenbankzugriff nicht auf dem UI-Thread --> withContext(Dispatchers.IO)
     override suspend fun add(title: String, content: String) {
         withContext(Dispatchers.IO) {
-            queries.insert(title = title, content = content)
+            queries.insert(
+                title = title,
+                content = content,
+                // aktueller Zeitpunkt, gespeichert als Zahl
+                createdAt = Clock.System.now().toEpochMilliseconds(),
+            )
         }
     }
 
@@ -63,11 +70,12 @@ class SqlDelightNoteRepository(
 }
 
 // Mapping: Datenbank-Typ --> Modell der App
-// INTEGER kommt als Long an; isFavorite ist 0 oder 1
+// INTEGER kommt als Long an; isFavorite ist 0 oder 1; createdAt sind Millisekunden
 private fun NoteEntity.toNote(): Note =
     Note(
         id = id.toInt(),
         title = title,
         content = content,
+        createdAt = Instant.fromEpochMilliseconds(createdAt),
         isFavorite = isFavorite == 1L,
     )

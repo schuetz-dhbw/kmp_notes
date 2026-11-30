@@ -64,6 +64,8 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             // Queries als Flow beobachten
             implementation(libs.sqldelight.coroutines)
+            // Datum/Uhrzeit formatieren (Zeitzone, Datumsformat)
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 
 // Konkrete Implementierung des Interface-Vertrags
 // Hier für Speicherung im Arbeitsspeicher -->  weg, sobald die App beendet wird
@@ -13,9 +15,10 @@ class InMemoryNoteRepository : NoteRepository {
     // Initiale Notizen hier hart gecodet
     private val notes = MutableStateFlow(
         listOf(
-            Note(id = 1, title = "Einkaufen", content = "Milch, Brot, Kaffee"),
-            Note(id = 2, title = "Lernen", content = "Mathe-Übungen machen, KMP-Projekt anfangen"),
-            Note(id = 3, title = "Geburtstag", content = "Geschenk für Anna besorgen"),
+            // unterschiedliche Zeitpunkte: jetzt minus x Tage
+            Note(id = 1, title = "Einkaufen", content = "Milch, Brot, Kaffee", createdAt = Clock.System.now() - 2.days),
+            Note(id = 2, title = "Lernen", content = "Mathe-Übungen machen, KMP-Projekt anfangen", createdAt = Clock.System.now() - 1.days),
+            Note(id = 3, title = "Geburtstag", content = "Geschenk für Anna besorgen", createdAt = Clock.System.now()),
         )
     )
 
@@ -28,7 +31,7 @@ class InMemoryNoteRepository : NoteRepository {
         notes.map { list -> list.find { it.id == id } }
 
     override suspend fun add(title: String, content: String) {
-        val note = Note(id = nextId++, title = title, content = content)
+        val note = Note(id = nextId++, title = title, content = content, createdAt = Clock.System.now())
         notes.update { it + note }
     }
 
