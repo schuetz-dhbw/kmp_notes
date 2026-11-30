@@ -2,6 +2,8 @@ package de.dhbw.heidenheim.schuetz.notes.di
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import de.dhbw.heidenheim.schuetz.notes.data.DATASTORE_FILE_NAME
+import de.dhbw.heidenheim.schuetz.notes.data.createDataStore
 import de.dhbw.heidenheim.schuetz.notes.db.NotesDatabase
 import org.koin.dsl.module
 import java.io.File
@@ -15,6 +17,10 @@ actual val platformModule = module {
             url = "jdbc:sqlite:${dbFile.absolutePath}",
             schema = NotesDatabase.Schema,
         )
+    }
+    // DataStore-Datei im selben App-Ordner wie die Datenbank
+    single {
+        createDataStore(File(appDataDir(), DATASTORE_FILE_NAME).absolutePath)
     }
 }
 

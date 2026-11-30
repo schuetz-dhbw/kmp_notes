@@ -1,6 +1,8 @@
 package de.dhbw.heidenheim.schuetz.notes.di
 
+import de.dhbw.heidenheim.schuetz.notes.data.DataStoreSettingsRepository
 import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
+import de.dhbw.heidenheim.schuetz.notes.data.SettingsRepository
 import de.dhbw.heidenheim.schuetz.notes.data.SqlDelightNoteRepository
 import de.dhbw.heidenheim.schuetz.notes.db.NotesDatabase
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailViewModel
@@ -19,9 +21,13 @@ val appModule = module {
     // (vorher: InMemoryNoteRepository(); bleibt als Fake für Tests/Previews im Projekt)
     single<NoteRepository> { SqlDelightNoteRepository(get()) }
 
+    // Einstellungen; der DataStore kommt aus dem platformModule
+    single<SettingsRepository> { DataStoreSettingsRepository(get()) }
+
     // viewModel: neue Instanz pro Screen, Lebensdauer wie ein ViewModel
     // get() holt eine passende Abhängigkeit aus Koin (hier: das Repository)
-    viewModel { NoteListViewModel(get()) }
+    // zwei Abhängigkeiten: NoteRepository und SettingsRepository (Koin erkennt sie am Typ)
+    viewModel { NoteListViewModel(get(), get()) }
 
     // params: Werte aus koinViewModel { parametersOf(...) }, hier die ID aus der Route
     viewModel { params -> NoteDetailViewModel(noteId = params.get(), repository = get()) }

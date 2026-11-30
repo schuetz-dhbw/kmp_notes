@@ -66,6 +66,8 @@ kotlin {
             implementation(libs.sqldelight.coroutines)
             // Datum/Uhrzeit formatieren (Zeitzone, Datumsformat)
             implementation(libs.kotlinx.datetime)
+            // Einstellungen als Schlüssel-Wert-Paare
+            implementation(libs.datastore.preferences)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

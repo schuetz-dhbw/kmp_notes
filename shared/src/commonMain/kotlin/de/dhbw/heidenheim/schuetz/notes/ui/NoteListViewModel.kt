@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.dhbw.heidenheim.schuetz.notes.Note
 import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
+import de.dhbw.heidenheim.schuetz.notes.data.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,7 @@ data class NoteListState(
 
 class NoteListViewModel(
     private val repository: NoteRepository,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NoteListState())
@@ -38,11 +40,20 @@ class NoteListViewModel(
                 _state.update { it.copy(notes = notes) }
             }
         }
+        // Gespeicherte Sortierung beobachten (gleiches Muster wie bei den Notizen)
+        viewModelScope.launch {
+            settings.getSortNewestFirst().collect { newestFirst ->
+                _state.update { it.copy(sortNewestFirst = newestFirst) }
+            }
+        }
     }
 
-    // Sortierung umdrehen (reiner Anzeige-Zustand, noch nicht gespeichert)
+    // Sortierung umdrehen und speichern
+    // State wird NICHT direkt geändert: der Flow aus dem DataStore liefert den neuen Wert
     fun onToggleSort() {
-        _state.update { it.copy(sortNewestFirst = !it.sortNewestFirst) }
+        viewModelScope.launch {
+            settings.setSortNewestFirst(!_state.value.sortNewestFirst)
+        }
     }
 
     // Event aus der Liste: nur die ID kommt an, das Repository ändert die Daten
