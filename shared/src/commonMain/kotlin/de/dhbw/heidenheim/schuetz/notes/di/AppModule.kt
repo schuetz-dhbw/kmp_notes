@@ -11,6 +11,7 @@ import de.dhbw.heidenheim.schuetz.notes.db.NotesDatabase
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListViewModel
+import de.dhbw.heidenheim.schuetz.notes.ui.PostListViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.ThemeViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
@@ -43,6 +44,9 @@ val appModule = module {
     // params: Werte aus koinViewModel { parametersOf(...) }, hier die ID aus der Route
     viewModel { params -> NoteDetailViewModel(noteId = params.get(), repository = get()) }
     viewModel { params -> NoteEditorViewModel(noteId = params.getOrNull(), repository = get()) }
+
+    // Online-Bereich (API)
+    viewModel { PostListViewModel(get()) }
 }
 
 // Einmal beim App-Start aufrufen (Android: Application, Desktop: main)

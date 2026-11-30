@@ -13,10 +13,12 @@ import androidx.navigation3.ui.NavDisplay
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteDetailRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteEditorRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.NoteListRoute
+import de.dhbw.heidenheim.schuetz.notes.navigation.PostListRoute
 import de.dhbw.heidenheim.schuetz.notes.navigation.navConfig
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListScreen
+import de.dhbw.heidenheim.schuetz.notes.ui.PostListScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.ThemeViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -58,6 +60,7 @@ fun App() {
                         isDarkMode = isDarkMode,
                         // umschalten = Gegenteil der aktuellen Anzeige speichern
                         onToggleDarkMode = { themeViewModel.setDarkMode(!isDarkMode) },
+                        onOnlineClick = { backStack.add(PostListRoute) },
                     )
                 }
                 // route = die konkrete Route mit ihren Parametern
@@ -72,6 +75,12 @@ fun App() {
                 entry<NoteEditorRoute> { route ->
                     NoteEditorScreen(
                         viewModel = koinViewModel { parametersOf(route.noteId) },
+                        onBack = { backStack.removeLastOrNull() },
+                    )
+                }
+                entry<PostListRoute> {
+                    PostListScreen(
+                        viewModel = koinViewModel(),
                         onBack = { backStack.removeLastOrNull() },
                     )
                 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dhbw.heidenheim.schuetz.notes.Note
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.cloud
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.darkMode
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.lightMode
@@ -51,6 +52,7 @@ fun NoteListScreen(
     // Theme gehört nicht zu diesem Screen --> kommt als Wert + Callback aus App.kt
     isDarkMode: Boolean,
     onToggleDarkMode: () -> Unit,
+    onOnlineClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -63,6 +65,7 @@ fun NoteListScreen(
         onToggleSort = viewModel::onToggleSort,
         isDarkMode = isDarkMode,
         onToggleDarkMode = onToggleDarkMode,
+        onOnlineClick = onOnlineClick,
     )
 }
 
@@ -78,12 +81,17 @@ fun NoteListContent(
     onToggleSort: () -> Unit,
     isDarkMode: Boolean,
     onToggleDarkMode: () -> Unit,
+    onOnlineClick: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Notizen") },
                 actions = {
+                    // Wechsel in den Online-Bereich (API)
+                    IconButton(onClick = onOnlineClick) {
+                        Icon(imageVector = cloud, contentDescription = "Online-Posts")
+                    }
                     IconButton(onClick = onToggleSort) {
                         Icon(
                             imageVector = swapVert,
@@ -288,6 +296,7 @@ private fun NoteListContentPreview() {
             onToggleSort = {},
             isDarkMode = false,
             onToggleDarkMode = {},
+            onOnlineClick = {},
         )
     }
 }
