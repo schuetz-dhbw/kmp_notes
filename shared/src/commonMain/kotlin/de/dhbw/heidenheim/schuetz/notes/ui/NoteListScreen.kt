@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dhbw.heidenheim.schuetz.notes.Note
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.darkMode
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.lightMode
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.star
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.starFilled
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.swapVert
@@ -46,6 +48,9 @@ fun NoteListScreen(
     viewModel: NoteListViewModel,
     onAddClick: () -> Unit,
     onNoteClick: (Int) -> Unit,
+    // Theme gehört nicht zu diesem Screen --> kommt als Wert + Callback aus App.kt
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -56,6 +61,8 @@ fun NoteListScreen(
         onToggleFavorite = viewModel::onToggleFavorite,
         onDelete = viewModel::onDelete,
         onToggleSort = viewModel::onToggleSort,
+        isDarkMode = isDarkMode,
+        onToggleDarkMode = onToggleDarkMode,
     )
 }
 
@@ -69,6 +76,8 @@ fun NoteListContent(
     onToggleFavorite: (Int) -> Unit,
     onDelete: (Int) -> Unit,
     onToggleSort: () -> Unit,
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -84,6 +93,13 @@ fun NoteListContent(
                             } else {
                                 "Neueste zuerst anzeigen"
                             },
+                        )
+                    }
+                    IconButton(onClick = onToggleDarkMode) {
+                        // Icon zeigt, wohin umgeschaltet wird
+                        Icon(
+                            imageVector = if (isDarkMode) lightMode else darkMode,
+                            contentDescription = if (isDarkMode) "Helles Design" else "Dunkles Design",
                         )
                     }
                 },
@@ -152,7 +168,10 @@ private fun SwipeToDeleteBox(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
+                    .background(
+                        MaterialTheme.colorScheme.errorContainer,
+                        MaterialTheme.shapes.medium
+                    )
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
@@ -248,8 +267,18 @@ private fun NoteListContentPreview() {
         NoteListContent(
             state = NoteListState(
                 notes = listOf(
-                    Note(id = 1, title = "Einkaufen", content = "Milch, Brot, Kaffee", createdAt = Clock.System.now() - 1.days),
-                    Note(id = 2, title = "Vorlesung", content = "Navigation 3 vorbereiten", createdAt = Clock.System.now()),
+                    Note(
+                        id = 1,
+                        title = "Einkaufen",
+                        content = "Milch, Brot, Kaffee",
+                        createdAt = Clock.System.now() - 1.days
+                    ),
+                    Note(
+                        id = 2,
+                        title = "Vorlesung",
+                        content = "Navigation 3 vorbereiten",
+                        createdAt = Clock.System.now()
+                    ),
                 ),
             ),
             onAddClick = {},
@@ -257,6 +286,8 @@ private fun NoteListContentPreview() {
             onToggleFavorite = {},
             onDelete = {},
             onToggleSort = {},
+            isDarkMode = false,
+            onToggleDarkMode = {},
         )
     }
 }

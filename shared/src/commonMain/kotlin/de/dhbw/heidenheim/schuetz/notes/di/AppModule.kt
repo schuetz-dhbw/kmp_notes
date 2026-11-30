@@ -8,6 +8,7 @@ import de.dhbw.heidenheim.schuetz.notes.db.NotesDatabase
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListViewModel
+import de.dhbw.heidenheim.schuetz.notes.ui.ThemeViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.KoinAppDeclaration
@@ -28,6 +29,7 @@ val appModule = module {
     // get() holt eine passende Abhängigkeit aus Koin (hier: das Repository)
     // zwei Abhängigkeiten: NoteRepository und SettingsRepository (Koin erkennt sie am Typ)
     viewModel { NoteListViewModel(get(), get()) }
+    viewModel { ThemeViewModel(get()) }
 
     // params: Werte aus koinViewModel { parametersOf(...) }, hier die ID aus der Route
     viewModel { params -> NoteDetailViewModel(noteId = params.get(), repository = get()) }

@@ -1,7 +1,10 @@
 package de.dhbw.heidenheim.schuetz.notes
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -14,6 +17,7 @@ import de.dhbw.heidenheim.schuetz.notes.navigation.navConfig
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorScreen
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListScreen
+import de.dhbw.heidenheim.schuetz.notes.ui.ThemeViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -21,7 +25,14 @@ import org.koin.core.parameter.parametersOf
 @Composable
 @Preview
 fun App() {
-    AppTheme {
+    // ViewModel für die ganze App (außerhalb von NavDisplay, also nicht pro Screen)
+    val themeViewModel: ThemeViewModel = koinViewModel()
+    val darkModeSetting by themeViewModel.darkMode.collectAsStateWithLifecycle()
+    // Gespeicherte Einstellung, sonst System-Einstellung
+    val isDarkMode = darkModeSetting ?: isSystemInDarkTheme()
+
+    AppTheme(darkTheme = isDarkMode) {
+
         // Back Stack = Liste von Routen mit Startroute; letzter Eintrag wird angezeigt
         // rememberNavBackStack speichert Back Stack
         val backStack = rememberNavBackStack(navConfig, NoteListRoute)
@@ -44,6 +55,9 @@ fun App() {
                         viewModel = koinViewModel(),
                         onAddClick = { backStack.add(NoteEditorRoute()) },
                         onNoteClick = { id -> backStack.add(NoteDetailRoute(id)) },
+                        isDarkMode = isDarkMode,
+                        // umschalten = Gegenteil der aktuellen Anzeige speichern
+                        onToggleDarkMode = { themeViewModel.setDarkMode(!isDarkMode) },
                     )
                 }
                 // route = die konkrete Route mit ihren Parametern

@@ -14,6 +14,8 @@ class DataStoreSettingsRepository(
 ) : SettingsRepository {
     // Schlüssel mit Typ: der Wert unter "sort_newest_first" ist immer ein Boolean
     private val sortNewestFirstKey = booleanPreferencesKey("sort_newest_first")
+    private val darkModeKey = booleanPreferencesKey("dark_mode")
+
     override fun getSortNewestFirst(): Flow<Boolean> =
     // data: Flow mit allen gespeicherten Werten, feuert bei jeder Änderung
         // ?: true --> Standardwert, solange noch nichts gespeichert ist
@@ -21,5 +23,12 @@ class DataStoreSettingsRepository(
     override suspend fun setSortNewestFirst(newestFirst: Boolean) {
         // edit: schreibt atomar in die Datei (im Hintergrund)
         dataStore.edit { preferences -> preferences[sortNewestFirstKey] = newestFirst }
+    }
+
+    // Ohne Standardwert: null bedeutet "System-Einstellung"
+    override fun getDarkMode(): Flow<Boolean?> =
+        dataStore.data.map { preferences -> preferences[darkModeKey] }
+    override suspend fun setDarkMode(darkMode: Boolean) {
+        dataStore.edit { preferences -> preferences[darkModeKey] = darkMode }
     }
 }

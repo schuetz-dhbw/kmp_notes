@@ -7,4 +7,8 @@ import kotlinx.coroutines.flow.Flow
 interface SettingsRepository {
     fun getSortNewestFirst(): Flow<Boolean>
     suspend fun setSortNewestFirst(newestFirst: Boolean)
+
+    // null = noch nichts gespeichert (dann gilt die System-Einstellung)
+    fun getDarkMode(): Flow<Boolean?>
+    suspend fun setDarkMode(darkMode: Boolean)
 }
