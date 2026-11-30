@@ -4,6 +4,7 @@ import de.dhbw.heidenheim.schuetz.notes.data.DataStoreSettingsRepository
 import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
 import de.dhbw.heidenheim.schuetz.notes.data.SettingsRepository
 import de.dhbw.heidenheim.schuetz.notes.data.SqlDelightNoteRepository
+import de.dhbw.heidenheim.schuetz.notes.data.createHttpClient
 import de.dhbw.heidenheim.schuetz.notes.db.NotesDatabase
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorViewModel
@@ -24,6 +25,9 @@ val appModule = module {
 
     // Einstellungen; der DataStore kommt aus dem platformModule
     single<SettingsRepository> { DataStoreSettingsRepository(get()) }
+
+    // Ein HttpClient für die ganze App (teuer in der Erzeugung, hält Verbindungen offen)
+    single { createHttpClient() }
 
     // viewModel: neue Instanz pro Screen, Lebensdauer wie ein ViewModel
     // get() holt eine passende Abhängigkeit aus Koin (hier: das Repository)

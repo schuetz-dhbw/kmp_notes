@@ -41,10 +41,14 @@ kotlin {
             implementation(libs.sqldelight.android.driver)
             // androidContext() für Koin
             implementation(libs.koin.android)
+            // HTTP-Engine für Android
+            implementation(libs.ktor.client.okhttp)
         }
         jvmMain.dependencies {
             // Datenbank-Treiber für Desktop (JDBC + SQLite)
             implementation(libs.sqldelight.sqlite.driver)
+            // HTTP-Engine für Desktop (OkHttp läuft auf jeder JVM)
+            implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -68,6 +72,11 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             // Einstellungen als Schlüssel-Wert-Paare
             implementation(libs.datastore.preferences)
+            // HTTP-Client, JSON-Umwandlung, Logging der Requests
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.ktor.client.logging)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

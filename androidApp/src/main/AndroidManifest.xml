@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Berechtigungen müssen auf Android angefragt und gewährt werden -->
+    <!-- Ohne diese Zeile: jeder Request scheitert auf Android -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".NotesApplication"
         android:allowBackup="true"
