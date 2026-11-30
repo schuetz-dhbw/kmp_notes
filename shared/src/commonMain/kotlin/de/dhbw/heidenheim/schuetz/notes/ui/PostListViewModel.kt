@@ -17,6 +17,10 @@ data class PostListState(
     val isLoading: Boolean = false,
     // null = kein Fehler
     val error: String? = null,
+    // null = alle Posts, sonst Filter auf diesen User
+    val selectedUserId: Int? = null,
+    // jsonplaceholder hat die User 1–10 (echte App: Liste per GET /users laden)
+    val userIds: List<Int> = (1..10).toList(),
 )
 class PostListViewModel(
     private val repository: PostRepository,
@@ -33,7 +37,7 @@ class PostListViewModel(
             // vor dem Request: Ladeanzeige an, alten Fehler löschen
             _state.update { it.copy(isLoading = true, error = null) }
             // Result auswerten: genau einer der beiden Zweige läuft
-            repository.getPosts()
+            repository.getPosts(userId = _state.value.selectedUserId)
                 .onSuccess { posts ->
                     _state.update { it.copy(posts = posts, isLoading = false) }
                 }
@@ -41,5 +45,12 @@ class PostListViewModel(
                     _state.update { it.copy(isLoading = false, error = error.toUserMessage()) }
                 }
         }
+    }
+    // Klick auf einen Filter: auswählen bzw. erneut klicken = Filter aufheben
+    // Danach neu laden – der Server filtert, nicht die App
+    fun onUserSelected(userId: Int) {
+        val newSelection = if (_state.value.selectedUserId == userId) null else userId
+        _state.update { it.copy(selectedUserId = newSelection) }
+        loadPosts()
     }
 }

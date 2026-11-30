@@ -6,5 +6,6 @@ import de.dhbw.heidenheim.schuetz.notes.Post
 // Kein Flow: ein Server meldet Änderungen nicht von selbst --> jeweils einmal abfragen
 // Result: Netzwerk kann immer scheitern --> Erfolg ODER Fehler, kein Absturz
 interface PostRepository {
-    suspend fun getPosts(): Result<List<Post>>
+    // userId = null --> alle Posts, sonst nur die Posts dieses Users
+    suspend fun getPosts(userId: Int? = null): Result<List<Post>>
 }

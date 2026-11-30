@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import de.dhbw.heidenheim.schuetz.notes.Post
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
@@ -38,6 +39,7 @@ fun PostListScreen(
         state = state,
         onBack = onBack,
         onRetry = viewModel::loadPosts,
+        onUserSelected = viewModel::onUserSelected,
     )
 }
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,6 +48,7 @@ fun PostListContent(
     state: PostListState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onUserSelected: (Int) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -59,24 +62,56 @@ fun PostListContent(
             )
         },
     ) { innerPadding ->
-        val modifier = Modifier.padding(innerPadding)
-        // Reihenfolge wichtig: erst Laden, dann Fehler, dann leer, sonst Liste
-        when {
-            state.isLoading -> LoadingState(modifier)
-            state.error != null -> ErrorState(message = state.error, modifier = modifier, onRetry = onRetry)
-            state.posts.isEmpty() -> ErrorState(message = "Keine Posts vorhanden", modifier = modifier)
-            else -> LazyColumn(
-                modifier = modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(items = state.posts, key = { it.id }) { post ->
-                    PostItem(post = post)
+        Column(modifier = Modifier.padding(innerPadding)) {
+            // Filter bleibt sichtbar – auch beim Laden und bei Fehlern
+            UserFilterRow(
+                userIds = state.userIds,
+                selectedUserId = state.selectedUserId,
+                onUserSelected = onUserSelected,
+            )
+            // weight(1f): restlicher Platz unter dem Filter
+            val modifier = Modifier.weight(1f)
+            // Reihenfolge wichtig: erst Laden, dann Fehler, dann leer, sonst Liste
+            when {
+                state.isLoading -> LoadingState(modifier)
+                state.error != null -> ErrorState(message = state.error, modifier = modifier, onRetry = onRetry)
+                state.posts.isEmpty() -> ErrorState(message = "Keine Posts vorhanden", modifier = modifier)
+                else -> LazyColumn(
+                    modifier = modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(items = state.posts, key = { it.id }) { post ->
+                        PostItem(post = post)
+                    }
                 }
             }
         }
     }
 }
+
+// Waagrechte Liste mit Filtern (LazyRow)
+@Composable
+private fun UserFilterRow(
+    userIds: List<Int>,
+    selectedUserId: Int?,
+    onUserSelected: (Int) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(items = userIds, key = { it }) { userId ->
+            // FilterChip: Material-3-Element zum An-/Abwählen
+            FilterChip(
+                selected = userId == selectedUserId,
+                onClick = { onUserSelected(userId) },
+                label = { Text("User $userId") },
+            )
+        }
+    }
+}
+
 @Composable
 fun PostItem(
     post: Post,
@@ -111,6 +146,7 @@ private fun PostListContentPreview() {
             ),
             onBack = {},
             onRetry = {},
+            onUserSelected = {},
         )
     }
 }

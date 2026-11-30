@@ -5,16 +5,22 @@ import de.dhbw.heidenheim.schuetz.notes.Post
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import kotlin.coroutines.cancellation.CancellationException
 
 // Implementierung mit Ktor; den HttpClient bekommt sie von Koin
 class KtorPostRepository(
     private val client: HttpClient,
 ) : PostRepository {
-    override suspend fun getPosts(): Result<List<Post>> = safeCall {
+    override suspend fun getPosts(userId: Int?): Result<List<Post>> = safeCall {
         // GET https://jsonplaceholder.typicode.com/posts (Basis-URL aus defaultRequest)
         // body<…>(): JSON-Antwort --> List<Post>
-        client.get("posts").body<List<Post>>()
+        client.get("posts") {
+            // Query-Parameter: hängt ?userId=3 an die URL (nur wenn gefiltert wird)
+            if (userId != null) {
+                parameter("userId", userId)
+            }
+        }.body<List<Post>>()
     }
 }
 
