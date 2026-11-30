@@ -3,6 +3,7 @@ package de.dhbw.heidenheim.schuetz.notes.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,6 +50,7 @@ fun PostListScreen(
         onUserSelected = viewModel::onUserSelected,
     )
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostListContent(
@@ -87,8 +90,17 @@ fun PostListContent(
             // Reihenfolge wichtig: erst Laden, dann Fehler, dann leer, sonst Liste
             when {
                 state.isLoading -> LoadingState(modifier)
-                state.error != null -> ErrorState(message = state.error, modifier = modifier, onRetry = onRetry)
-                state.posts.isEmpty() -> ErrorState(message = "Keine Posts vorhanden", modifier = modifier)
+                state.error != null -> ErrorState(
+                    message = state.error,
+                    modifier = modifier,
+                    onRetry = onRetry
+                )
+
+                state.posts.isEmpty() -> ErrorState(
+                    message = "Keine Posts vorhanden",
+                    modifier = modifier
+                )
+
                 else -> LazyColumn(
                     modifier = modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
@@ -135,21 +147,29 @@ fun PostItem(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = post.title,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = post.body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Avatar(url = post.avatarUrl, size = 40.dp)
+            Column {
+                Text(
+                    text = post.title,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = post.body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
+
 @Preview
 @Composable
 private fun PostListContentPreview() {
@@ -157,8 +177,18 @@ private fun PostListContentPreview() {
         PostListContent(
             state = PostListState(
                 posts = listOf(
-                    Post(id = 1, userId = 1, title = "Erster Post", body = "Inhalt des ersten Posts"),
-                    Post(id = 2, userId = 2, title = "Zweiter Post", body = "Inhalt des zweiten Posts"),
+                    Post(
+                        id = 1,
+                        userId = 1,
+                        title = "Erster Post",
+                        body = "Inhalt des ersten Posts"
+                    ),
+                    Post(
+                        id = 2,
+                        userId = 2,
+                        title = "Zweiter Post",
+                        body = "Inhalt des zweiten Posts"
+                    ),
                 ),
             ),
             onBack = {},
