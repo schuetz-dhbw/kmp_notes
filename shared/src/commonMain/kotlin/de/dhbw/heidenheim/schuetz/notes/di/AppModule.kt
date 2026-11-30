@@ -7,6 +7,7 @@ import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 
 // Koin-Modul = "Bauplan": wie wird welches Objekt erzeugt?
@@ -25,8 +26,12 @@ val appModule = module {
 }
 
 // Einmal beim App-Start aufrufen (Android: Application, Desktop: main)
-fun initKoin() {
+// config: optionale Einstellungen der Plattform, z. B. androidContext() auf Android
+// (Lambda mit Empfänger wie startKoin { ... } selbst; Standard: leer)
+fun initKoin(config: KoinAppDeclaration = {}) {
     startKoin {
-        modules(appModule)
+        config()
+        // gemeinsames Modul + Modul der jeweiligen Plattform
+        modules(appModule, platformModule)
     }
 }
