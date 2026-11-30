@@ -1,7 +1,8 @@
 package de.dhbw.heidenheim.schuetz.notes.di
 
-import de.dhbw.heidenheim.schuetz.notes.data.InMemoryNoteRepository
 import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
+import de.dhbw.heidenheim.schuetz.notes.data.SqlDelightNoteRepository
+import de.dhbw.heidenheim.schuetz.notes.db.NotesDatabase
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListViewModel
@@ -12,9 +13,11 @@ import org.koin.dsl.module
 
 // Koin-Modul = "Bauplan": wie wird welches Objekt erzeugt?
 val appModule = module {
-    // single: genau eine Instanz für die ganze App
-    // Typ ist das Interface --> Implementierung austauschbar (später: z.B. SQLDelight)
-    single<NoteRepository> { InMemoryNoteRepository() }
+    // Datenbank aus dem Treiber der jeweiligen Plattform (get() --> platformModule)
+    single { NotesDatabase(get()) }
+    // Typ ist das Interface --> nur diese Zeile ändert sich beim Austausch
+    // (vorher: InMemoryNoteRepository(); bleibt als Fake für Tests/Previews im Projekt)
+    single<NoteRepository> { SqlDelightNoteRepository(get()) }
 
     // viewModel: neue Instanz pro Screen, Lebensdauer wie ein ViewModel
     // get() holt eine passende Abhängigkeit aus Koin (hier: das Repository)
