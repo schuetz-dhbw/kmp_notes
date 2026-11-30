@@ -35,6 +35,7 @@ import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.star
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.starFilled
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.swapVert
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -54,6 +55,7 @@ fun NoteListScreen(
         onNoteClick = onNoteClick,
         onToggleFavorite = viewModel::onToggleFavorite,
         onDelete = viewModel::onDelete,
+        onToggleSort = viewModel::onToggleSort,
     )
 }
 
@@ -66,9 +68,27 @@ fun NoteListContent(
     onNoteClick: (Int) -> Unit,
     onToggleFavorite: (Int) -> Unit,
     onDelete: (Int) -> Unit,
+    onToggleSort: () -> Unit,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Notizen") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Notizen") },
+                actions = {
+                    IconButton(onClick = onToggleSort) {
+                        Icon(
+                            imageVector = swapVert,
+                            // Beschreibt, was der Klick bewirkt
+                            contentDescription = if (state.sortNewestFirst) {
+                                "Älteste zuerst anzeigen"
+                            } else {
+                                "Neueste zuerst anzeigen"
+                            },
+                        )
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
                 Icon(imageVector = add, contentDescription = "Neue Notiz")
@@ -90,7 +110,7 @@ fun NoteListContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // key: eindeutige ID --> Compose erkennt Einträge wieder (Löschen, Verschieben)
-                items(items = state.notes, key = { it.id }) { note ->
+                items(items = state.sortedNotes, key = { it.id }) { note ->
                     // animateItem(): andere Einträge rücken animiert nach (dank key)
                     SwipeToDeleteBox(
                         onDelete = { onDelete(note.id) },
@@ -236,6 +256,7 @@ private fun NoteListContentPreview() {
             onNoteClick = {},
             onToggleFavorite = {},
             onDelete = {},
+            onToggleSort = {},
         )
     }
 }

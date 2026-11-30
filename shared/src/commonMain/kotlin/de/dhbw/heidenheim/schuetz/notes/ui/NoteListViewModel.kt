@@ -12,7 +12,17 @@ import kotlinx.coroutines.launch
 
 data class NoteListState(
     val notes: List<Note> = emptyList(),
-)
+    // true: neueste zuerst, false: älteste zuerst
+    val sortNewestFirst: Boolean = true,
+) {
+    // Abgeleiteter Wert (wie canSave im Editor): sortierte Liste für die Anzeige
+    val sortedNotes: List<Note>
+        get() = if (sortNewestFirst) {
+            notes.sortedByDescending { it.createdAt }
+        } else {
+            notes.sortedBy { it.createdAt }
+        }
+}
 
 class NoteListViewModel(
     private val repository: NoteRepository,
@@ -28,6 +38,11 @@ class NoteListViewModel(
                 _state.update { it.copy(notes = notes) }
             }
         }
+    }
+
+    // Sortierung umdrehen (reiner Anzeige-Zustand, noch nicht gespeichert)
+    fun onToggleSort() {
+        _state.update { it.copy(sortNewestFirst = !it.sortNewestFirst) }
     }
 
     // Event aus der Liste: nur die ID kommt an, das Repository ändert die Daten
