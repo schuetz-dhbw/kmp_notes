@@ -13,4 +13,8 @@ interface PostRepository {
 
     // Unit: kein Inhalt, nur "hat geklappt" oder Fehler
     suspend fun deletePost(id: Int): Result<Unit>
+
+    // Rückgabe: der Post, wie der Server ihn gespeichert hat (mit neuer ID)
+    suspend fun createPost(title: String, body: String): Result<Post>
+    suspend fun updatePost(post: Post): Result<Post>
 }

@@ -21,12 +21,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dhbw.heidenheim.schuetz.notes.Post
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.edit
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 
 @Composable
 fun PostDetailScreen(
     viewModel: PostDetailViewModel,
     onBack: () -> Unit,
+    onEdit: (Int) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Nach erfolgreichem DELETE zurück
@@ -36,6 +38,7 @@ fun PostDetailScreen(
     PostDetailContent(
         state = state,
         onBack = onBack,
+        onEdit = onEdit,
         onDelete = viewModel::onDelete,
         onRetry = viewModel::loadPost,
     )
@@ -45,6 +48,7 @@ fun PostDetailScreen(
 fun PostDetailContent(
     state: PostDetailState,
     onBack: () -> Unit,
+    onEdit: (Int) -> Unit,
     onDelete: () -> Unit,
     onRetry: () -> Unit,
 ) {
@@ -59,6 +63,9 @@ fun PostDetailContent(
                 },
                 actions = {
                     if (state.post != null) {
+                        IconButton(onClick = { onEdit(state.post.id) }) {
+                            Icon(imageVector = edit, contentDescription = "Bearbeiten")
+                        }
                         IconButton(onClick = onDelete) {
                             Icon(imageVector = delete, contentDescription = "Löschen")
                         }
@@ -108,6 +115,7 @@ private fun PostDetailContentPreview() {
                 ),
             ),
             onBack = {},
+            onEdit = {},
             onDelete = {},
             onRetry = {},
         )

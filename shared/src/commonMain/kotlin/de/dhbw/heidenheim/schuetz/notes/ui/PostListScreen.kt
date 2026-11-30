@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dhbw.heidenheim.schuetz.notes.Post
+import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme
 
@@ -34,6 +36,7 @@ fun PostListScreen(
     viewModel: PostListViewModel,
     onBack: () -> Unit,
     onPostClick: (Int) -> Unit,
+    onAddClick: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     PostListContent(
@@ -41,6 +44,7 @@ fun PostListScreen(
         onBack = onBack,
         onRetry = viewModel::loadPosts,
         onPostClick = onPostClick,
+        onAddClick = onAddClick,
         onUserSelected = viewModel::onUserSelected,
     )
 }
@@ -51,6 +55,7 @@ fun PostListContent(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onPostClick: (Int) -> Unit,
+    onAddClick: () -> Unit,
     onUserSelected: (Int) -> Unit,
 ) {
     Scaffold(
@@ -63,6 +68,11 @@ fun PostListContent(
                     }
                 },
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddClick) {
+                Icon(imageVector = add, contentDescription = "Neuer Post")
+            }
         },
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
@@ -154,6 +164,7 @@ private fun PostListContentPreview() {
             onBack = {},
             onRetry = {},
             onPostClick = {},
+            onAddClick = {},
             onUserSelected = {},
         )
     }

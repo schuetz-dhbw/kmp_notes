@@ -12,6 +12,7 @@ import de.dhbw.heidenheim.schuetz.notes.ui.NoteDetailViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteEditorViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.NoteListViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.PostDetailViewModel
+import de.dhbw.heidenheim.schuetz.notes.ui.PostEditorViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.PostListViewModel
 import de.dhbw.heidenheim.schuetz.notes.ui.ThemeViewModel
 import org.koin.core.context.startKoin
@@ -49,6 +50,7 @@ val appModule = module {
     // Online-Bereich (API)
     viewModel { PostListViewModel(get()) }
     viewModel { params -> PostDetailViewModel(postId = params.get(), repository = get()) }
+    viewModel { params -> PostEditorViewModel(postId = params.getOrNull(), repository = get()) }
 }
 
 // Einmal beim App-Start aufrufen (Android: Application, Desktop: main)
