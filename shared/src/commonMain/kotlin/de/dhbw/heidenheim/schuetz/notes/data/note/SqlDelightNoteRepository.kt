@@ -1,11 +1,11 @@
-package de.dhbw.heidenheim.schuetz.notes.data
+package de.dhbw.heidenheim.schuetz.notes.data.note
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
-import de.dhbw.heidenheim.schuetz.notes.Note
 import de.dhbw.heidenheim.schuetz.notes.db.NoteEntity
 import de.dhbw.heidenheim.schuetz.notes.db.NotesDatabase
+import de.dhbw.heidenheim.schuetz.notes.domain.Note
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

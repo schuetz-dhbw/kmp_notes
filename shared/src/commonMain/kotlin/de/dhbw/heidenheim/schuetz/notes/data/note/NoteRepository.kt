@@ -1,6 +1,6 @@
-package de.dhbw.heidenheim.schuetz.notes.data
+package de.dhbw.heidenheim.schuetz.notes.data.note
 
-import de.dhbw.heidenheim.schuetz.notes.Note
+import de.dhbw.heidenheim.schuetz.notes.domain.Note
 import kotlinx.coroutines.flow.Flow
 
 // Vertrag für den Datenzugriff:

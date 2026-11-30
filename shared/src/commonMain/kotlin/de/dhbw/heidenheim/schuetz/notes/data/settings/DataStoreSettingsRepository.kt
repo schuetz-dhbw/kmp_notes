@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes.data
+package de.dhbw.heidenheim.schuetz.notes.data.settings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

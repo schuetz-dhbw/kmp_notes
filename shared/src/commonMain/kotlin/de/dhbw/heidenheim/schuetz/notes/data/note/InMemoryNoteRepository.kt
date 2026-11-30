@@ -1,6 +1,6 @@
-package de.dhbw.heidenheim.schuetz.notes.data
+package de.dhbw.heidenheim.schuetz.notes.data.note
 
-import de.dhbw.heidenheim.schuetz.notes.Note
+import de.dhbw.heidenheim.schuetz.notes.domain.Note
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

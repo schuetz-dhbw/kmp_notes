@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes.ui
+package de.dhbw.heidenheim.schuetz.notes.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

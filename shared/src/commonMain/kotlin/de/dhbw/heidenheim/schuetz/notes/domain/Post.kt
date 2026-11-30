@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes
+package de.dhbw.heidenheim.schuetz.notes.domain
 
 import kotlinx.serialization.Serializable
 

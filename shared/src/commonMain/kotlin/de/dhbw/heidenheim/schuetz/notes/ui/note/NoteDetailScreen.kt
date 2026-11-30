@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes.ui
+package de.dhbw.heidenheim.schuetz.notes.ui.note
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.dhbw.heidenheim.schuetz.notes.Note
+import de.dhbw.heidenheim.schuetz.notes.domain.Note
+import de.dhbw.heidenheim.schuetz.notes.ui.common.toDisplayString
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.delete
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.edit

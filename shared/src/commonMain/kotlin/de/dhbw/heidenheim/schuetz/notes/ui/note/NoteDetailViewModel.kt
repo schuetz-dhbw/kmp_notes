@@ -1,9 +1,9 @@
-package de.dhbw.heidenheim.schuetz.notes.ui
+package de.dhbw.heidenheim.schuetz.notes.ui.note
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.dhbw.heidenheim.schuetz.notes.Note
-import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
+import de.dhbw.heidenheim.schuetz.notes.domain.Note
+import de.dhbw.heidenheim.schuetz.notes.data.note.NoteRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

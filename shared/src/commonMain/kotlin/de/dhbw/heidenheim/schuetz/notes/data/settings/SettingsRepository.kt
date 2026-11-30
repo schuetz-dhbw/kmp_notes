@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes.data
+package de.dhbw.heidenheim.schuetz.notes.data.settings
 
 import kotlinx.coroutines.flow.Flow
 

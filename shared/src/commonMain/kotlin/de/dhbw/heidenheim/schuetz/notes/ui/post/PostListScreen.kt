@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes.ui
+package de.dhbw.heidenheim.schuetz.notes.ui.post
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +28,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.dhbw.heidenheim.schuetz.notes.Post
+import de.dhbw.heidenheim.schuetz.notes.domain.Post
+import de.dhbw.heidenheim.schuetz.notes.ui.common.Avatar
+import de.dhbw.heidenheim.schuetz.notes.ui.common.ErrorState
+import de.dhbw.heidenheim.schuetz.notes.ui.common.LoadingState
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.arrowBack
 import de.dhbw.heidenheim.schuetz.notes.ui.theme.AppTheme

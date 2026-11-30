@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes.ui
+package de.dhbw.heidenheim.schuetz.notes.ui.common
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone

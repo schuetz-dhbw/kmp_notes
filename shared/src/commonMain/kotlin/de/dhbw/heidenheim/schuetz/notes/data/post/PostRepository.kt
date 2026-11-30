@@ -1,6 +1,6 @@
-package de.dhbw.heidenheim.schuetz.notes.data
+package de.dhbw.heidenheim.schuetz.notes.data.post
 
-import de.dhbw.heidenheim.schuetz.notes.Post
+import de.dhbw.heidenheim.schuetz.notes.domain.Post
 
 // Zweites Repository, unabhängig von den Notizen (eigener Datenbereich)
 // Kein Flow: ein Server meldet Änderungen nicht von selbst --> jeweils einmal abfragen

@@ -1,11 +1,13 @@
-package de.dhbw.heidenheim.schuetz.notes.ui
+package de.dhbw.heidenheim.schuetz.notes.ui.post
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.dhbw.heidenheim.schuetz.notes.Post
-import de.dhbw.heidenheim.schuetz.notes.data.NoteRepository
-import de.dhbw.heidenheim.schuetz.notes.data.PostRepository
+import de.dhbw.heidenheim.schuetz.notes.domain.Post
+import de.dhbw.heidenheim.schuetz.notes.data.note.NoteRepository
+import de.dhbw.heidenheim.schuetz.notes.data.post.PostRepository
 import de.dhbw.heidenheim.schuetz.notes.data.toUserMessage
+import de.dhbw.heidenheim.schuetz.notes.ui.note.MAX_CONTENT_LENGTH
+import de.dhbw.heidenheim.schuetz.notes.ui.note.MAX_TITLE_LENGTH
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

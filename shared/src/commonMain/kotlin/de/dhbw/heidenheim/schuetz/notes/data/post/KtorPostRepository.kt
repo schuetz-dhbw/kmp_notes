@@ -1,7 +1,7 @@
-package de.dhbw.heidenheim.schuetz.notes.data
+package de.dhbw.heidenheim.schuetz.notes.data.post
 
 import co.touchlab.kermit.Logger
-import de.dhbw.heidenheim.schuetz.notes.Post
+import de.dhbw.heidenheim.schuetz.notes.domain.Post
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete

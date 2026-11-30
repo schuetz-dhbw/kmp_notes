@@ -1,4 +1,4 @@
-package de.dhbw.heidenheim.schuetz.notes.ui
+package de.dhbw.heidenheim.schuetz.notes.ui.note
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.dhbw.heidenheim.schuetz.notes.Note
+import de.dhbw.heidenheim.schuetz.notes.domain.Note
+import de.dhbw.heidenheim.schuetz.notes.ui.common.toDisplayString
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.add
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.cloud
 import de.dhbw.heidenheim.schuetz.notes.ui.icons.darkMode
