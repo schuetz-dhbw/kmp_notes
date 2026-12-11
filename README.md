@@ -8,7 +8,7 @@ Notes is the demo app for my lecture on Kotlin Multiplatform (course "Moderne Ko
 
 | Android | Desktop |
 |---|---|
-| <img src="docs/android.png" width="250"> | <img src="docs/desktop.PNG" width="450"> |
+| <img src="docs/android.png" width="250"> | <img src="docs/desktop.png" width="450"> |
 
 **Stack:**
 
@@ -30,6 +30,12 @@ Notes is the demo app for my lecture on Kotlin Multiplatform (course "Moderne Ko
 ```bash
 ./gradlew :androidApp:assembleDebug   # Android APK
 ./gradlew :desktopApp:run             # Desktop
+```
+
+**Tests** live in `shared/src/commonTest` and run on both targets: unit tests for `PostListViewModel` (with a fake repository and `kotlinx-coroutines-test`) and for `InMemoryNoteRepository`. Tagged as `tests`.
+
+```bash
+./gradlew :shared:jvmTest :shared:testAndroidHostTest
 ```
 
 ---
@@ -57,6 +63,12 @@ Die App wird von Termin zu Termin weiterentwickelt. Jeder Stand ist als eigener 
 
 Einen Stand auschecken: `git checkout termin-04`
 
+Ergänzungen ohne eigenen Vorlesungstermin bekommen einen Themen-Tag:
+
+| Tag | Inhalt |
+|---|---|
+| `tests` | Unit-Tests für `PostListViewModel` (Fake-Repository, `kotlinx-coroutines-test`) und `InMemoryNoteRepository` |
+
 ## Projekt starten
 
 In Android Studio über das Run-Widget (`androidApp` bzw. `desktopApp`) oder im Terminal:
@@ -64,6 +76,8 @@ In Android Studio über das Run-Widget (`androidApp` bzw. `desktopApp`) oder im 
 - Android (APK bauen): `./gradlew :androidApp:assembleDebug`
 - Desktop: `./gradlew :desktopApp:run`
 - Desktop mit Hot Reload: `./gradlew :desktopApp:hotRun --auto`
+
+- Tests (Desktop und Android): `./gradlew :shared:jvmTest :shared:testAndroidHostTest`
 
 Unter Windows `.\gradlew.bat` statt `./gradlew` verwenden.
 
@@ -74,5 +88,6 @@ Unter Windows `.\gradlew.bat` statt `./gradlew` verwenden.
   - `data` – Repositories (SQLDelight, Ktor, DataStore)
   - `ui` – Screens und ViewModels
   - `navigation`, `di` – Routen und Koin-Module
+- `shared/src/commonTest` – Unit-Tests, laufen auf beiden Plattformen
 - `shared/src/androidMain`, `shared/src/jvmMain` – plattformspezifischer Code (z. B. Datenbank-Treiber)
 - `androidApp`, `desktopApp` – Einstiegspunkte der Apps

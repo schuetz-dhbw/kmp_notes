@@ -83,6 +83,8 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            // runTest, TestDispatcher, Dispatchers.setMain
+            implementation(libs.kotlinx.coroutinesTest)
         }
     }
 }
