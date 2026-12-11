@@ -1,10 +1,61 @@
+# Notes – Kotlin Multiplatform Demo App
+
+*Deutsche Fassung weiter unten.*
+
+Notes is the demo app for my lecture on Kotlin Multiplatform (course "Moderne Konzepte der Informatik", DHBW Heidenheim). It runs on Android and Desktop (JVM) from a single shared codebase: local notes with favorites, sorting and swipe-to-delete, plus a second feature that loads, filters, creates and deletes posts from a REST API.
+
+**Targets:** Android (min. API 30) and Desktop (JVM)
+
+| Android | Desktop |
+|---|---|
+| <img src="docs/android.png" width="250"> | <img src="docs/desktop.PNG" width="450"> |
+
+**Stack:**
+
+| Area | Libraries |
+|---|---|
+| UI | Compose Multiplatform, Material 3 |
+| Architecture | MVVM with `ViewModel` and `StateFlow`, repository interfaces |
+| Dependency injection | Koin |
+| Navigation | Navigation 3 |
+| Persistence | SQLDelight (notes), DataStore (settings), kotlinx-datetime |
+| Networking | Ktor client with kotlinx-serialization ([JSONPlaceholder](https://jsonplaceholder.typicode.com/) as fake API) |
+| Images | Coil |
+| Logging | Kermit |
+
+**Structure of the history:** The app grows from lecture to lecture. Each state is tagged (`termin-01` … `termin-07`), and every commit adds one step, so the history can be read like a tutorial. Comments in the code are in German because the code is used for teaching.
+
+**Run it** in Android Studio via the run configurations `androidApp` / `desktopApp`, or from the terminal:
+
+```bash
+./gradlew :androidApp:assembleDebug   # Android APK
+./gradlew :desktopApp:run             # Desktop
+```
+
+---
+
 # Notes – Demo-App zur Vorlesung „Moderne Konzepte der Informatik“
 
-Demo-Projekt zur Vorlesung "Kotlin Multiplatform" an der DHBW Heidenheim.
-Die App wird von Block zu Block weiterentwickelt. Jeder Stand ist als eigener Tag verfügbar (`termin-01`, `termin-02`, …).
+Demo-Projekt zum Thema Kotlin Multiplatform in der Vorlesung „Moderne Konzepte der Informatik“ an der DHBW Heidenheim.
+Die App wird von Termin zu Termin weiterentwickelt. Jeder Stand ist als eigener Tag verfügbar (`termin-01`, `termin-02`, …).
 
 **Targets:** Android (min. API 30) und Desktop (JVM)
-**Stack:** Kotlin Multiplatform, Compose Multiplatform – weitere Libraries kommen im Lauf der Vorlesung dazu
+
+**Stack:** Kotlin Multiplatform, Compose Multiplatform, Koin, Navigation 3, SQLDelight, DataStore, kotlinx-datetime, Ktor, kotlinx-serialization, Coil, Kermit
+
+## Tags
+
+| Tag | Inhalt |
+|---|---|
+| `termin-01` | Projektstruktur |
+| `termin-02` | Compose: Editor-Screen, Theme, Typografie, Logging mit Kermit |
+| `termin-03` | ViewModel, StateFlow, State Hoisting, Validierung |
+| `termin-04` | Repository-Interface, Navigation 3, Dependency Injection mit Koin |
+| `termin-05` | Listen mit LazyColumn, Empty State, Favoriten, Swipe to Delete |
+| `termin-06` | Persistenz mit SQLDelight, kotlinx-datetime, Einstellungen mit DataStore |
+| `termin-07` | API-Anbindung mit Ktor (GET, POST, PUT, DELETE), Fehlerbehandlung, Bilder mit Coil |
+
+Einen Stand auschecken: `git checkout termin-04`
 
 ## Projekt starten
 
@@ -18,6 +69,10 @@ Unter Windows `.\gradlew.bat` statt `./gradlew` verwenden.
 
 ## Projektstruktur
 
-- `shared/src/commonMain` – gemeinsamer Code für alle Plattformen (UI, Logik)
-- `shared/src/androidMain`, `shared/src/jvmMain` – plattformspezifischer Code
+- `shared/src/commonMain` – gemeinsamer Code für alle Plattformen
+  - `domain` – Datenklassen (`Note`, `Post`)
+  - `data` – Repositories (SQLDelight, Ktor, DataStore)
+  - `ui` – Screens und ViewModels
+  - `navigation`, `di` – Routen und Koin-Module
+- `shared/src/androidMain`, `shared/src/jvmMain` – plattformspezifischer Code (z. B. Datenbank-Treiber)
 - `androidApp`, `desktopApp` – Einstiegspunkte der Apps
